@@ -1,391 +1,259 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>小学科学深度微仿真：万有引力与第一宇宙速度卫星发射（六年级下册·宇宙拓展）</title>
-  <style>
-    :root {
-      --bg: #050811;
-      --card: #0f172a;
-      --border: #1e293b;
-      --primary: #38bdf8;
-      --accent: #f59e0b;
-      --success: #10b981;
-      --danger: #ef4444;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding: 16px;
-    }
-    header {
-      max-width: 1200px;
-      margin: 0 auto 16px auto;
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-    }
-    .badge {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--primary);
-      padding: 4px 10px;
-      border-radius: 9999px;
-      font-size: 13px;
-      font-weight: 600;
-      border: 1px solid rgba(56, 189, 248, 0.3);
-    }
-    h1 { font-size: 1.25rem; font-weight: 700; }
-    .main-grid {
-      max-width: 1200px;
-      margin: 0 auto;
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 16px;
-      flex: 1;
-    }
-    @media (max-width: 900px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-    }
-    .canvas-box {
-      flex: 1;
-      min-height: 440px;
-      background: radial-gradient(circle at center, #0b1329 0%, #020617 100%);
-      border-radius: 8px;
-      position: relative;
-      overflow: hidden;
-      border: 1px solid #1e293b;
-    }
-    canvas { width: 100%; height: 100%; display: block; }
-
-    .controls { display: flex; flex-direction: column; gap: 14px; }
-    .control-group {
-      background: #090e1a;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #1e293b;
-    }
-    .control-header {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-    }
-    input[type="range"] {
-      width: 100%;
-      height: 6px;
-      background: #334155;
-      border-radius: 3px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-    .btn-row { display: flex; gap: 8px; }
-    button {
-      background: #1e293b;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    button:hover { background: #334155; }
-    button.launch {
-      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
-      color: #0b0f19;
-      padding: 12px;
-      font-size: 15px;
-      width: 100%;
-    }
-
-    .orbit-status {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      background: #090e1a;
-      border: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 太阳系八大行星公转与引力实验室 · 小学科学</title>
+<link rel="stylesheet" href="lib/lab3d.css">
 </head>
 <body>
-    <a href="index.html" style="position: fixed; top: 14px; right: 18px; z-index: 9999; background: #0f172a; color: #38bdf8; border: 1px solid #334155; padding: 6px 16px; border-radius: 999px; text-decoration: none; font-size: 0.82rem; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 6px; backdrop-filter: blur(8px); transition: all 0.2s;">← 返回实验大厅</a>
+<div id="canvas-wrap"></div>
 
+<div class="hud-top">
+  <div class="hud-title-card">
+    <h1><span class="hud-badge-3d">3D 宇宙</span> 太阳系八大行星与引力轨道实验室</h1>
+    <div class="hud-sub">教科版小学科学 · 六年级下册《宇宙》太阳系大家庭</div>
+  </div>
+  <a class="hud-switch-2d" href="solar_system_gravity_2d.html" title="对比查看原 2D 版本">🔄 对比 2D 原版</a>
+</div>
 
-  <header>
-    <h1>🛰️ 万有引力与第一宇宙速度卫星发射（六年级下册·宇宙航天拓展）</h1>
-    <span class="badge">牛顿引力轨道算力 · 航天测控</span>
-  </header>
-
-  <div class="main-grid">
-    <div class="panel">
-      <div class="canvas-box" id="container">
-        <canvas id="orbitCanvas"></canvas>
-      </div>
-      <div class="orbit-status" id="orbitStatus">
-        <span id="statusIcon">🛰️</span>
-        <span id="statusText">当前速度达到第一宇宙速度 (7.9 km/s)，卫星进入稳定圆周近地轨道！</span>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h2 style="font-size: 1rem; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">⚙️ 发射测控台</h2>
-      
-      <div class="controls">
-        <button id="btnLaunch" class="launch">🚀 点火发射人造卫星！</button>
-        <button id="btnReset" style="width: 100%; background: #334155;">↺ 清空轨道轨迹重置</button>
-
-        <!-- 速度调节 -->
-        <div class="control-group">
-          <div class="control-header">
-            <span>水平入轨初速度 (v)</span>
-            <span id="valSpeed" style="color: var(--primary); font-family: monospace; font-weight: bold; font-size: 1.1rem;">7.9 km/s</span>
-          </div>
-          <input type="range" id="sliderSpeed" min="4.0" max="12.5" value="7.9" step="0.1">
-          <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px;">
-            <span>4.0km/s (掉落)</span>
-            <span>7.9km/s (第一宇宙)</span>
-            <span>11.2km/s (第二宇宙)</span>
-          </div>
-        </div>
-
-        <div style="font-size: 12px; color: var(--muted); line-height: 1.6; background: #090e1a; padding: 10px; border-radius: 6px; border-left: 3px solid var(--primary);">
-          📖 <strong>航天动力学大概念拓展</strong>：
-          - <strong>牛顿大炮思想实验</strong>：如果高山上的大炮发射速度足够大，炮弹落下的弧度将恰好追上地球表面的弯曲，从而永远不会落回地面！
-          - <strong>第一宇宙速度 ($7.9\text{ km/s}$)</strong>：环绕地球做匀速圆周运动的最小发射速度；
-          - <strong>第二宇宙速度 ($11.2\text{ km/s}$)</strong>：脱离地球引力束缚、飞出地月系统的逃逸速度！
-        </div>
-      </div>
+<aside class="hud-panel">
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🔭 太空观测视角</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn active" id="btnIso">🎥 立体全景</button>
+      <button type="button" class="hud-btn" id="btnTop">🛸 俯视轨道</button>
+      <button type="button" class="hud-btn emerald" id="btnPlay">⏸ 暂停公转</button>
+      <button type="button" class="hud-btn" id="btnOrbits">💫 轨道线: 开</button>
     </div>
   </div>
 
-  <script>
-    const canvas = document.getElementById('orbitCanvas');
-    const ctx = canvas.getContext('2d');
-    const container = document.getElementById('container');
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🎛️ 公转速度调节</span></div>
+    <div class="hud-slider-row">
+      <div class="hud-slider-label"><span>时间流逝倍率</span><span class="hud-slider-val" id="valSpeed">1.0x</span></div>
+      <input type="range" class="hud-slider" id="rngSpeed" min="0" max="40" value="10">
+    </div>
+  </div>
 
-    let launchSpeed = 7.9; // km/s
-    let sat = { x: 0, y: 0, vx: 0, vy: 0, active: false };
-    let trajectory = []; // 轨道历史轨迹点
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🪐 点选八大行星（由近及远）</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn" data-pick="mercury">☿ 水星</button>
+      <button type="button" class="hud-btn" data-pick="venus">♀ 金星</button>
+      <button type="button" class="hud-btn" data-pick="earth">🌍 地球</button>
+      <button type="button" class="hud-btn" data-pick="mars">♂ 火星</button>
+      <button type="button" class="hud-btn" data-pick="jupiter">♃ 木星</button>
+      <button type="button" class="hud-btn" data-pick="saturn">🪐 土星</button>
+      <button type="button" class="hud-btn" data-pick="uranus">♅ 天王星</button>
+      <button type="button" class="hud-btn" data-pick="neptune">♆ 海王星</button>
+    </div>
+  </div>
+</aside>
 
-    const earthR = 50; // 地球渲染半径
-    const GM = 3000;   // 引力参数常数
+<div class="hud-info" id="infoCard">
+  <div class="hud-info-head">
+    <span class="hud-info-title" id="infoTitle">☀️ 太阳系八大行星大家庭</span>
+    <span class="hud-info-tag" id="infoTag">引力与开普勒轨道</span>
+  </div>
+  <div class="hud-info-body" id="infoBody">
+    太阳占据太阳系总质量的 99.86%，以强大万有引力牵引着八大行星（水、金、地、火、木、土、天、海）绕日公转。距离太阳越近的行星受到引力越强，公转速度越快！点击任意行星查看档案。
+  </div>
+  <div class="hud-info-hint">🖱️ 拖拽 360° 漫游太阳系 · 滚轮放大观赏土星美丽光环与木星条纹</div>
+</div>
 
-    function resize() {
-      const rect = container.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
-      resetSat();
-      draw();
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/lab3d-core.js"></script>
+<script>
+(function () {
+  var wrap = document.getElementById("canvas-wrap");
+  var infoTitle = document.getElementById("infoTitle");
+  var infoTag = document.getElementById("infoTag");
+  var infoBody = document.getElementById("infoBody");
+
+  var lab = Lab3D.create(wrap, {
+    bg: 0x040711,
+    cameraPos: [0, 18, 28],
+    target: [0, 0, 0],
+    minDistance: 5.0,
+    maxDistance: 65,
+    lighting: "custom",
+    onSelect: function (part) {
+      infoTitle.textContent = part.name;
+      infoTag.textContent = part.tag;
+      infoBody.textContent = part.desc;
     }
-    window.addEventListener('resize', resize);
+  });
+  var scene = lab.scene;
 
-    const sliderSpeed = document.getElementById('sliderSpeed');
-    const valSpeed = document.getElementById('valSpeed');
-    const btnLaunch = document.getElementById('btnLaunch');
-    const btnReset = document.getElementById('btnReset');
-    const statusText = document.getElementById('statusText');
-    const statusIcon = document.getElementById('statusIcon');
+  scene.add(new THREE.AmbientLight(0x475569, 0.75));
+  var sunLight = new THREE.PointLight(0xfffbeb, 2.6, 120, 0.5);
+  scene.add(sunLight);
 
-    sliderSpeed.addEventListener('input', (e) => {
-      launchSpeed = parseFloat(e.target.value);
-      valSpeed.textContent = launchSpeed.toFixed(1) + ' km/s';
-      resetSat();
+  // Starfield
+  (function () {
+    var pos = new Float32Array(2200 * 3);
+    for (var i = 0; i < 2200; i++) {
+      var r = 65 + Math.random() * 80;
+      var th = Math.random() * Math.PI * 2;
+      var ph = Math.acos(2 * Math.random() - 1);
+      pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+      pos[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th);
+      pos[i * 3 + 2] = r * Math.cos(ph);
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.35, transparent: true, opacity: 0.85 })));
+  })();
+
+  // Sun
+  var sun = new THREE.Mesh(
+    new THREE.SphereGeometry(2.4, 36, 36),
+    new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+  );
+  sun.add(new THREE.Mesh(
+    new THREE.SphereGeometry(2.9, 28, 28),
+    new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.22, side: THREE.BackSide })
+  ));
+  scene.add(sun);
+  lab.registerPart(sun, {
+    id: "sun",
+    name: "☀️ 太阳（太阳系中心恒星）",
+    tag: "质量占 99.86%",
+    desc: "炽热的气体星球，表面温度约 5500°C。它是八大行星公转的引力中心与光热来源。"
+  });
+
+  // Striped procedural planet texture helper
+  function makeBandTex(c1, c2, c3) {
+    var cv = document.createElement("canvas");
+    cv.width = 256; cv.height = 128;
+    var ctx = cv.getContext("2d");
+    var grd = ctx.createLinearGradient(0, 0, 0, 128);
+    grd.addColorStop(0, c1); grd.addColorStop(0.35, c2); grd.addColorStop(0.65, c3); grd.addColorStop(1, c1);
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, 256, 128);
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    for (var i = 0; i < 8; i++) ctx.fillRect(0, i * 16 + 3, 256, 4);
+    return new THREE.CanvasTexture(cv);
+  }
+
+  var PLANETS = [
+    { id: "mercury", name: "☿ 水星", tag: "距日最近 · 岩石行星", r: 0.34, dist: 4.2, speed: 1.65, colors: ["#94a3b8","#64748b","#cbd5e1"],
+      desc: "离太阳最近、体积最小的行星，没有大气层保护，昼夜温差极大，表面布满环形山，公转一周仅需 88 天！" },
+    { id: "venus", name: "♀ 金星", tag: "启明星 · 最热行星", r: 0.54, dist: 5.8, speed: 1.18, colors: ["#f59e0b","#fde68a","#d97706"],
+      desc: "夜空中除月球外最亮的天体。浓厚二氧化碳大气导致剧烈温室效应，表面温度超过 460°C，且自转方向是自东向西！" },
+    { id: "earth", name: "🌍 地球", tag: "蓝色生命家园", r: 0.58, dist: 7.7, speed: 0.92, colors: ["#1d4ed8","#22c55e","#38bdf8"],
+      desc: "太阳系中唯一已知存在液态水和丰富生命的行星，公转周期约 365 天，拥有一颗天然卫星——月球。" },
+    { id: "mars", name: "♂ 火星", tag: "红色沙漠行星", r: 0.44, dist: 9.6, speed: 0.72, colors: ["#dc2626","#ea580c","#f97316"],
+      desc: "表面富含氧化铁而呈现橘红色。我国“祝融号”火星车已成功登陆火星巡视探测！" },
+    { id: "jupiter", name: "♃ 木星", tag: "最大气态巨行星", r: 1.38, dist: 13.0, speed: 0.42, colors: ["#d97706","#fef3c7","#b45309"],
+      desc: "太阳系体积和质量最大的行星，体积是地球的 1300 多倍！表面有显著彩色云带和持续数百年的“大红斑”风暴。" },
+    { id: "saturn", name: "🪐 土星", tag: "光环之王", r: 1.15, dist: 17.0, speed: 0.30, colors: ["#eab308","#fef08a","#ca8a04"], ring: true,
+      desc: "以壮丽的冰晶与岩石光环闻名于世。土星密度比水还小，如果有一个足够大的海洋，土星甚至能浮在水面上！" },
+    { id: "uranus", name: "♅ 天王星", tag: "躺着公转的冰巨星", r: 0.82, dist: 20.6, speed: 0.21, colors: ["#06b6d4","#67e8f9","#0891b2"],
+      desc: "呈淡青蓝色的冰巨星，自转轴倾斜角高达 98°，几乎是“躺”在公转轨道上滚动前进的！" },
+    { id: "neptune", name: "♆ 海王星", tag: "最远大风行星", r: 0.80, dist: 23.8, speed: 0.16, colors: ["#2563eb","#3b82f6","#1d4ed8"],
+      desc: "太阳系最外侧的大行星，呈深邃海蓝色，大气层中刮着时速超过 2000 公里的太阳系最强风暴。" }
+  ];
+
+  var orbitRings = [];
+  var planetNodes = [];
+
+  PLANETS.forEach(function (pl, idx) {
+    // Orbit ring
+    var ring = new THREE.Mesh(
+      new THREE.RingGeometry(pl.dist - 0.04, pl.dist + 0.04, 128),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.28 })
+    );
+    ring.rotation.x = Math.PI / 2;
+    scene.add(ring);
+    orbitRings.push(ring);
+
+    var g = new THREE.Group();
+    var mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(pl.r, 32, 32),
+      new THREE.MeshStandardMaterial({ map: makeBandTex(pl.colors[0], pl.colors[1], pl.colors[2]), roughness: 0.65 })
+    );
+    g.add(mesh);
+
+    if (pl.ring) {
+      var satRing = new THREE.Mesh(
+        new THREE.RingGeometry(pl.r * 1.38, pl.r * 2.28, 64),
+        new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+      );
+      satRing.rotation.x = Math.PI / 2 - 0.42;
+      g.add(satRing);
+    }
+
+    scene.add(g);
+    lab.registerPart(g, { id: pl.id, name: pl.name, tag: pl.tag, desc: pl.desc });
+    planetNodes.push({ data: pl, group: g, mesh: mesh, angle: idx * 0.95 });
+  });
+
+  // Asteroid belt between Mars (9.6) and Jupiter (13.0)
+  (function () {
+    var count = 500;
+    var pos = new Float32Array(count * 3);
+    for (var i = 0; i < count; i++) {
+      var r = 10.7 + Math.random() * 1.1;
+      var a = Math.random() * Math.PI * 2;
+      pos[i * 3] = Math.cos(a) * r;
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 0.4;
+      pos[i * 3 + 2] = Math.sin(a) * r;
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.14 })));
+  })();
+
+  var playing = true;
+  var showOrbits = true;
+  var speed = 1.0;
+
+  lab.onTick(function (dt) {
+    sun.rotation.y += dt * 0.15;
+    planetNodes.forEach(function (pn) {
+      if (playing) pn.angle += dt * pn.data.speed * 0.55 * speed;
+      pn.group.position.set(Math.cos(pn.angle) * pn.data.dist, 0, Math.sin(pn.angle) * pn.data.dist);
+      pn.mesh.rotation.y += dt * 0.8;
     });
+  });
 
-    btnLaunch.addEventListener('click', () => {
-      resetSat();
-      sat.active = true;
-    });
-
-    btnReset.addEventListener('click', resetSat);
-
-    function resetSat() {
-      const rect = container.getBoundingClientRect();
-      const cx = rect.width / 2;
-      const cy = rect.height / 2;
-
-      // 发射起点设在地表高空山顶 (正上方)
-      const r0 = earthR + 35;
-      sat.x = cx;
-      sat.y = cy - r0;
-
-      // 水平发射速度 (向右)
-      // 7.9 km/s 映射到圆周轨道理论速度 v0 = sqrt(GM / r0)
-      const vCircular = Math.sqrt(GM / r0);
-      const vScale = vCircular / 7.9;
-
-      sat.vx = launchSpeed * vScale;
-      sat.vy = 0;
-      sat.active = false;
-      trajectory = [];
-
-      updateOrbitStatus();
-      draw();
-    }
-
-    function updateOrbitStatus() {
-      if (launchSpeed < 7.5) {
-        statusIcon.textContent = '💥';
-        statusText.textContent = `初速度过小 (${launchSpeed} km/s)！引力将卫星拉回地表撞击坠毁！`;
-        statusText.style.color = '#f87171';
-      } else if (launchSpeed >= 7.5 && launchSpeed <= 8.3) {
-        statusIcon.textContent = '🛰️';
-        statusText.textContent = `达到第一宇宙速度 (${launchSpeed} km/s)！卫星进入稳定近地圆周轨道！`;
-        statusText.style.color = '#34d399';
-      } else if (launchSpeed > 8.3 && launchSpeed < 11.2) {
-        statusIcon.textContent = '🪐';
-        statusText.textContent = `超第一宇宙速度 (${launchSpeed} km/s)！卫星进入远地椭圆轨道运行！`;
-        statusText.style.color = '#38bdf8';
-      } else {
-        statusIcon.textContent = '🚀';
-        statusText.textContent = `达到第二宇宙速度 (${launchSpeed} km/s)！卫星脱离地球引力束缚飞向深空！`;
-        statusText.style.color = '#f59e0b';
+  document.getElementById("btnIso").onclick = function () {
+    this.classList.add("active"); document.getElementById("btnTop").classList.remove("active");
+    lab.flyTo([0, 18, 28], [0, 0, 0]);
+  };
+  document.getElementById("btnTop").onclick = function () {
+    this.classList.add("active"); document.getElementById("btnIso").classList.remove("active");
+    lab.flyTo([0, 44, 2], [0, 0, 0]);
+  };
+  document.getElementById("btnPlay").onclick = function () {
+    playing = !playing;
+    this.textContent = playing ? "⏸ 暂停公转" : "▶ 继续公转";
+  };
+  document.getElementById("btnOrbits").onclick = function () {
+    showOrbits = !showOrbits;
+    orbitRings.forEach(function (r) { r.visible = showOrbits; });
+    this.textContent = showOrbits ? "💫 轨道线: 开" : "💫 轨道线: 关";
+  };
+  document.getElementById("rngSpeed").oninput = function () {
+    speed = parseFloat(this.value) / 10;
+    document.getElementById("valSpeed").textContent = speed.toFixed(1) + "x";
+  };
+  document.querySelectorAll("[data-pick]").forEach(function (btn) {
+    btn.onclick = function () {
+      var id = btn.dataset.pick;
+      lab.selectById(id);
+      var pn = planetNodes.find(function (x) { return x.data.id === id; });
+      if (pn) {
+        var p = pn.group.position;
+        var off = Math.max(2.6, pn.data.r * 4.5);
+        lab.flyTo([p.x + off, off * 0.7, p.z + off], [p.x, 0, p.z]);
       }
-    }
-
-    let lastTime = null;
-
-    function updatePhysics(dt) {
-      if (!sat.active) return;
-
-      const rect = container.getBoundingClientRect();
-      const cx = rect.width / 2;
-      const cy = rect.height / 2;
-
-      // 数值积分 (分步亚步长 Verlet / Euler 提高引力模拟精度)
-      const subSteps = 5;
-      const sdt = dt / subSteps;
-
-      for (let s = 0; s < subSteps; s++) {
-        const dx = cx - sat.x;
-        const dy = cy - sat.y;
-        const dist = Math.hypot(dx, dy);
-
-        // 如果撞击地球
-        if (dist <= earthR) {
-          sat.active = false;
-          break;
-        }
-
-        // 万有引力加速度 a = GM / r^2
-        const a = GM / (dist * dist);
-        const ax = a * (dx / dist);
-        const ay = a * (dy / dist);
-
-        sat.vx += ax * sdt;
-        sat.vy += ay * sdt;
-        sat.x += sat.vx * sdt;
-        sat.y += sat.vy * sdt;
-
-        trajectory.push({ x: sat.x, y: sat.y });
-        if (trajectory.length > 800) trajectory.shift();
-      }
-    }
-
-    function draw() {
-      const rect = container.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
-      const cx = w / 2;
-      const cy = h / 2;
-
-      ctx.clearRect(0, 0, w, h);
-
-      // 1. 绘制历史轨道线
-      if (trajectory.length > 1) {
-        ctx.strokeStyle = launchSpeed >= 11.2 ? '#f59e0b' : (launchSpeed >= 7.5 ? '#38bdf8' : '#ef4444');
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(trajectory[0].x, trajectory[0].y);
-        for (let i = 1; i < trajectory.length; i++) {
-          ctx.lineTo(trajectory[i].x, trajectory[i].y);
-        }
-        ctx.stroke();
-      }
-
-      // 2. 绘制中心地球 (大气层蓝光晕)
-      const earthGrad = ctx.createRadialGradient(cx, cy, earthR * 0.3, cx, cy, earthR);
-      earthGrad.addColorStop(0, '#0284c7');
-      earthGrad.addColorStop(0.8, '#0369a1');
-      earthGrad.addColorStop(1, '#075985');
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
-      ctx.fillStyle = earthGrad;
-      ctx.fill();
-
-      // 大气层微光
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('地球 (M)', cx, cy);
-
-      // 发射高山
-      ctx.fillStyle = '#64748b';
-      ctx.fillRect(cx - 3, cy - earthR - 35, 6, 35);
-
-      // 3. 绘制人造卫星
-      ctx.beginPath();
-      ctx.arc(sat.x, sat.y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = '#fde047';
-      ctx.shadowColor = '#fde047';
-      ctx.shadowBlur = 10;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      // 太阳能翼板
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(sat.x - 14, sat.y - 2, 8, 4);
-      ctx.fillRect(sat.x + 6, sat.y - 2, 8, 4);
-    }
-
-    function loop(timestamp) {
-      if (lastTime === null) lastTime = timestamp;
-      const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
-      lastTime = timestamp;
-
-      updatePhysics(dt);
-      draw();
-      requestAnimationFrame(loop);
-    }
-
-    resize();
-    requestAnimationFrame(loop);
-  </script>
+    };
+  });
+})();
+</script>
 </body>
 </html>

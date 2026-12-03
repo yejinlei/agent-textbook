@@ -1,241 +1,195 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>【种子里孕育着新生命】真实验微仿真 - 四年级科学</title>
-    <style>
-        :root {
-            --bg: #0f172a;
-            --panel: #1e293b;
-            --accent: #38bdf8;
-            --green: #10b981;
-            --amber: #f59e0b;
-            --rose: #f43f5e;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --border: rgba(255, 255, 255, 0.1);
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-            padding: 16px;
-        }
-        header {
-            width: 100%;
-            max-width: 980px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 14px 20px;
-            background: var(--panel);
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            margin-bottom: 16px;
-        }
-        header h2 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
-        header p { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
-        .badge { background: rgba(16, 185, 129, 0.15); color: var(--green); padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; }
-        .back-link { color: var(--accent); text-decoration: none; font-size: 0.88rem; }
-        .layout {
-            width: 100%;
-            max-width: 980px;
-            display: grid;
-            grid-template-columns: 1fr 320px;
-            gap: 16px;
-        }
-        .canvas-box {
-            background: var(--panel);
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        canvas {
-            background: #020617;
-            border-radius: 8px;
-            border: 1px solid #334155;
-            width: 100%;
-            max-width: 620px;
-            height: 420px;
-            touch-action: none;
-        }
-        .controls {
-            background: var(--panel);
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            padding: 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-        .inquiry {
-            background: rgba(16, 185, 129, 0.08);
-            border-left: 3px solid var(--green);
-            padding: 10px 12px;
-            border-radius: 0 6px 6px 0;
-            font-size: 0.82rem;
-            color: #cbd5e1;
-            line-height: 1.5;
-        }
-        .c-group { display: flex; flex-direction: column; gap: 6px; }
-        .c-group label { font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; }
-        .c-group input[type=range] { accent-color: var(--green); cursor: pointer; }
-        .btn {
-            background: var(--green);
-            color: #0f172a;
-            border: none;
-            padding: 10px 14px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.88rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-align: center;
-        }
-        .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
-        .btn-sec { background: #334155; color: #f8fafc; }
-        .telemetry {
-            background: #090d16;
-            border-radius: 8px;
-            padding: 12px;
-            border: 1px solid #334155;
-            font-family: ui-monospace, monospace;
-            font-size: 0.82rem;
-            color: var(--green);
-            line-height: 1.6;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 种子里孕育着新生命（高仿真菜豆种子解剖）· 小学科学</title>
+<link rel="stylesheet" href="lib/lab3d.css">
 </head>
 <body>
-    <header>
-        <div>
-            <h2>🔬 种子里孕育着新生命 <span class="badge">四年级下册 · 植物的生长变化</span></h2>
-            <p>教科版科学原书植物生长实验真拟真 · 拒绝伪仿真</p>
-        </div>
-        <a href="virtual_microscope.html" class="master-lab-btn" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; font-weight: 700; font-size: 0.8rem; padding: 6px 14px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 0 14px rgba(245, 158, 11, 0.4); margin-left: 10px;" title="进入全景开放式大师级科学综合实验室">🏆 进入大师级实验室 · 植物器官解剖与维管束实验室 →</a>
-        <a href="index.html" class="back-link">← 返回实验大厅</a>
-    </header>
-    <div class="layout">
-        <div class="canvas-box">
-            <canvas id="simCanvas" width="620" height="420"></canvas>
-            <div style="width: 100%; display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.78rem; color: var(--muted);">
-                <span>💡 原生植物解剖与生长物理引擎</span>
-                <span>🎧 Web Audio 拟真音效</span>
-            </div>
-        </div>
-        <div class="controls">
-            <div class="inquiry"><strong>🎯 探究任务</strong>：大豆与凤仙花种子精细解剖实验：剥开种皮（保护作用），轻轻分开两片肥厚的子叶（储藏营养），观察胚芽（发育成茎和叶）与胚根（发育成根）的精妙构造！</div>
-            
-        <div class="c-group">
-            <button class="btn" id="btnPeel">🔬 1. 剥离外层种皮 (保护组织)</button>
-            <button class="btn btn-sec" id="btnSplitCotyledon">🌱 2. 掰开两片子叶 (储藏养料)</button>
-            <button class="btn btn-sec" id="btnZoomEmbryo">🔍 3. 放大观察胚芽与胚根</button>
-        </div>
-        <div class="telemetry" id="telem">
-            [种子状态] 完整干硬菜豆种子<br>
-            [外部结构] 具有保护作用的坚韧种皮与种脐<br>
-            [大概念] 种子是新生命的幼体，胚是种子的核心生命部分！
-        </div>
-    
-        </div>
+<div id="canvas-wrap"></div>
+
+<div class="hud-top">
+  <div class="hud-title-card">
+    <h1><span class="hud-badge-3d">3D 种子解剖</span> 种子里孕育着新生命（菜豆解剖）</h1>
+    <div class="hud-sub">教科版小学科学 · 四年级下册《植物的生长变化》第1课</div>
+  </div>
+  <a class="hud-switch-2d" href="sim_g08_s2_u01_l01_2d.html" title="对比查看原 2D 版本">🔄 对比 2D 原版</a>
+</div>
+
+<aside class="hud-panel">
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>✂️ 镊子剥开浸泡过的蚕豆/菜豆</span></div>
+    <div class="hud-btn-grid" style="margin-bottom:10px;">
+      <button type="button" class="hud-btn emerald" id="btnExplode">💥 剥开看胚</button>
+      <button type="button" class="hud-btn" id="btnReset">🧲 复位合拢</button>
     </div>
-    <script>
-        const canvas = document.getElementById('simCanvas');
-        const ctx = canvas.getContext('2d');
-        let audioCtx = null;
-        function playTone(freq=440, type='sine', dur=0.2, vol=0.1) {
-            try {
-                if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                if(audioCtx.state === 'suspended') audioCtx.resume();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-                osc.start(); osc.stop(audioCtx.currentTime + dur);
-            } catch(e){}
-        }
-        
-        let step = 0;
-        const telem = document.getElementById('telem');
+    <div class="hud-slider-row">
+      <div class="hud-slider-label"><span>解剖展开程度</span><span class="hud-slider-val" id="valExp">0%</span></div>
+      <input type="range" class="hud-slider" id="rngExp" min="0" max="100" value="0">
+    </div>
+    <div class="hud-slider-row">
+      <div class="hud-slider-label"><span>🌱 吸水萌发进度（胚根→胚芽）</span><span class="hud-slider-val" id="valGerm">休眠期</span></div>
+      <input type="range" class="hud-slider" id="rngGerm" min="0" max="100" value="0">
+    </div>
+  </div>
 
-        document.getElementById('btnPeel').addEventListener('click', () => {
-            step = 1;
-            playTone(400, 'triangle', 0.2);
-            telem.innerHTML = '[剥开种皮] 露出内部两瓣肥厚的肉质子叶！种皮保护着幼嫩的胚！';
-        });
-        document.getElementById('btnSplitCotyledon').addEventListener('click', () => {
-            step = 2;
-            playTone(500, 'sine', 0.2);
-            telem.innerHTML = '[掰开子叶] 在两片子叶连接处清晰看到小小的胚芽、胚轴与胚根！';
-        });
-        document.getElementById('btnZoomEmbryo').addEventListener('click', () => {
-            step = 3;
-            playTone(620, 'sine', 0.3);
-            telem.innerHTML = '🔍 [高倍特写] 胚根向下长成主根，胚芽向上破土长出第一对真叶！子叶消耗养分后脱落！';
-        });
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>👆 点选种子内部结构</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn" data-pick="coat">🫘 种皮（外衣）</button>
+      <button type="button" class="hud-btn" data-pick="cotyl">🟡 两片子叶</button>
+      <button type="button" class="hud-btn" data-pick="plumule">🌿 胚芽（将来长茎叶）</button>
+      <button type="button" class="hud-btn" data-pick="radicle">🌱 胚根（将来长根）</button>
+    </div>
+  </div>
+</aside>
 
-        function render() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            const w = canvas.width, h = canvas.height;
+<div class="hud-info" id="infoCard">
+  <div class="hud-info-head">
+    <span class="hud-info-title" id="infoTitle">🫘 一粒小小的种子里，藏着完整的植物宝宝！</span>
+    <span class="hud-info-tag" id="infoTag">种皮 + 胚</span>
+  </div>
+  <div class="hud-info-body" id="infoBody">
+    双子叶种子（如蚕豆、菜豆）由外层坚韧的「种皮」和内部的「胚」构成，而胚又包含两片肥厚的「子叶」以及中间的「胚芽、胚轴、胚根」。点击「💥 剥开看胚」或拖动萌发滑块观察胚根先钻出、胚芽后长叶！
+  </div>
+  <div class="hud-info-hint">🖱️ 拖拽 360° 观察斑纹种皮凹凸质感与内部嫩绿胚芽 · 点击任意结构看发育去向</div>
+</div>
 
-            if(step === 0) {
-                // Whole bean
-                ctx.fillStyle = '#854d0e';
-                ctx.beginPath();
-                ctx.ellipse(w/2, h/2, 90, 60, Math.PI/12, 0, Math.PI*2);
-                ctx.fill();
-                ctx.fillStyle = '#fef08a'; // hilum
-                ctx.beginPath(); ctx.ellipse(w/2 - 10, h/2 - 50, 15, 6, 0, 0, Math.PI*2); ctx.fill();
-                ctx.fillStyle = '#fff'; ctx.font = '14px sans-serif';
-                ctx.fillText('种皮与种脐', w/2 - 35, h/2 + 80);
-            } else if(step === 1) {
-                // Peeled cotyledon
-                ctx.fillStyle = '#fef08a';
-                ctx.beginPath();
-                ctx.ellipse(w/2, h/2, 85, 55, 0, 0, Math.PI*2);
-                ctx.fill();
-                ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 3; ctx.stroke();
-                ctx.fillStyle = '#854d0e'; // peeled skin on side
-                ctx.strokeRect(w/2 + 110, h/2 - 40, 40, 70);
-                ctx.fillStyle = '#f8fafc'; ctx.font = '12px sans-serif';
-                ctx.fillText('剥下的种皮', w/2 + 105, h/2 + 50);
-            } else {
-                // Two split cotyledons with embryo in between
-                ctx.fillStyle = '#fef08a';
-                ctx.beginPath(); ctx.ellipse(w/2 - 70, h/2, 60, 45, 0, 0, Math.PI*2); ctx.fill();
-                ctx.beginPath(); ctx.ellipse(w/2 + 70, h/2, 60, 45, 0, 0, Math.PI*2); ctx.fill();
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/lab3d-core.js"></script>
+<script>
+(function () {
+  var wrap = document.getElementById("canvas-wrap");
+  var infoTitle = document.getElementById("infoTitle");
+  var infoTag = document.getElementById("infoTag");
+  var infoBody = document.getElementById("infoBody");
 
-                // Embryo (Embryo bud + radicle)
-                ctx.fillStyle = '#22c55e';
-                ctx.beginPath();
-                ctx.moveTo(w/2 - 10, h/2 - 20); // bud
-                ctx.quadraticCurveTo(w/2, h/2, w/2 - 10, h/2 + 30); // radicle
-                ctx.lineTo(w/2 + 5, h/2 + 30);
-                ctx.quadraticCurveTo(w/2 + 10, h/2, w/2 + 10, h/2 - 20);
-                ctx.fill();
+  var lab = Lab3D.create(wrap, {
+    bg: 0x0b1220,
+    cameraPos: [0.5, 2.8, 7.6],
+    target: [0.2, 1.3, 0],
+    minDistance: 3.2,
+    maxDistance: 16,
+    ambientIntensity: 0.78,
+    onSelect: function (p) { infoTitle.textContent = p.name; infoTag.textContent = p.tag; infoBody.textContent = p.desc; }
+  });
+  var scene = lab.scene;
+  scene.add(new THREE.GridHelper(16, 16, 0x1e3a5f, 0x0f172a));
 
-                ctx.fillStyle = '#38bdf8'; ctx.font = '12px sans-serif';
-                ctx.fillText('← 胚芽 (长茎叶)', w/2 + 20, h/2 - 15);
-                ctx.fillText('← 胚根 (长主根)', w/2 + 20, h/2 + 30);
-                ctx.fillText('子叶 (营养仓库)', w/2 - 120, h/2 + 70);
-            }
-            requestAnimationFrame(render);
-        }
-        render();
-    
-    </script>
-    <script src="master_science_suite.js"></script>
+  // Procedural mottled bean coat texture + bump map
+  function makeCoatTex() {
+    var cv = document.createElement("canvas"); cv.width = 512; cv.height = 512;
+    var ctx = cv.getContext("2d");
+    ctx.fillStyle = "#854d0e"; ctx.fillRect(0, 0, 512, 512);
+    for (var i = 0; i < 180; i++) {
+      ctx.fillStyle = i % 2 ? "rgba(161, 98, 7, 0.35)" : "rgba(69, 26, 3, 0.28)";
+      ctx.beginPath();
+      ctx.ellipse(Math.random() * 512, Math.random() * 512, 10 + Math.random() * 30, 5 + Math.random() * 14, Math.random() * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return new THREE.CanvasTexture(cv);
+  }
+
+  function makeCotylTex() {
+    var cv = document.createElement("canvas"); cv.width = 256; cv.height = 256;
+    var ctx = cv.getContext("2d");
+    var g = ctx.createRadialGradient(128, 128, 10, 128, 128, 128);
+    g.addColorStop(0, "#fef9c3"); g.addColorStop(1, "#fde047");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+    for (var i = 0; i < 90; i++) {
+      ctx.fillStyle = "rgba(202, 138, 4, 0.14)";
+      ctx.beginPath(); ctx.arc(Math.random() * 256, Math.random() * 256, 3 + Math.random() * 8, 0, Math.PI * 2); ctx.fill();
+    }
+    return new THREE.CanvasTexture(cv);
+  }
+
+  var coatTex = makeCoatTex();
+  var cotylTex = makeCotylTex();
+
+  // 1. Seed Coat (Outer protective shell - split back half)
+  var coatGroup = new THREE.Group();
+  coatGroup.position.set(0, 1.8, 0);
+  var coatMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1.55, 36, 28, 0, Math.PI * 1.45),
+    new THREE.MeshStandardMaterial({ map: coatTex, bumpMap: coatTex, bumpScale: 0.05, roughness: 0.55, side: THREE.DoubleSide })
+  );
+  coatMesh.scale.set(1.28, 0.92, 0.78);
+  coatMesh.rotation.y = Math.PI * 0.78;
+  coatGroup.add(coatMesh);
+  scene.add(coatGroup);
+
+  // 2. Two Plump Cotyledons (Left/Front & Right/Back halves)
+  var cotylGroup = new THREE.Group();
+  cotylGroup.position.set(0, 1.8, 0);
+  var cotylMat = new THREE.MeshStandardMaterial({ map: cotylTex, roughness: 0.48, side: THREE.DoubleSide });
+  var cotylBack = new THREE.Mesh(new THREE.SphereGeometry(1.42, 32, 24, 0, Math.PI), cotylMat);
+  cotylBack.scale.set(1.24, 0.86, 0.65);
+  cotylBack.rotation.y = Math.PI;
+  var cotylFront = new THREE.Mesh(new THREE.SphereGeometry(1.42, 32, 24, 0, Math.PI), cotylMat);
+  cotylFront.scale.set(1.24, 0.86, 0.65);
+  cotylFront.position.z = 0.06;
+  cotylGroup.add(cotylBack, cotylFront);
+  scene.add(cotylGroup);
+
+  // 3. Plumule (胚芽 - young green folded leaves)
+  var plumuleGroup = new THREE.Group();
+  plumuleGroup.position.set(-0.35, 2.05, 0.15);
+  var leafMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.42 });
+  [-1, 1].forEach(function (side) {
+    var lf = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 14), leafMat);
+    lf.scale.set(0.75, 1.45, 0.25);
+    lf.position.set(side * 0.16, 0.25, 0);
+    lf.rotation.z = side * -0.35;
+    plumuleGroup.add(lf);
+  });
+  scene.add(plumuleGroup);
+
+  // 4. Radicle (胚根 - curved root tip pointing downward)
+  var radicleGroup = new THREE.Group();
+  radicleGroup.position.set(-0.62, 1.55, 0.15);
+  var radCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.25, 0.45, 0),
+    new THREE.Vector3(-0.08, 0.05, 0),
+    new THREE.Vector3(-0.18, -0.55, 0)
+  ]);
+  var radMesh = new THREE.Mesh(new THREE.TubeGeometry(radCurve, 20, 0.11, 12, false), new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.5 }));
+  radicleGroup.add(radMesh);
+  scene.add(radicleGroup);
+
+  lab.registerPart(coatGroup, { id: "coat", name: "🫘 种皮（斑纹保护外衣）", tag: "保护内部胚", explodeVec: [0, 0.3, -1.6], desc: "坚韧的种皮紧紧包裹着整粒种子，防止水分流失、虫蛀和机械损伤，就像种子宝宝的防护服！" });
+  lab.registerPart(cotylGroup, { id: "cotyl", name: "🟡 两片肥厚子叶", tag: "营养储藏库", explodeVec: [1.5, 0, 0.6], desc: "占据种子绝大部分体积，里面储存着丰富的淀粉、蛋白质等营养物质，专门供种子发芽长叶前消耗！" });
+  lab.registerPart(plumuleGroup, { id: "plumule", name: "🌿 胚芽（嫩绿幼叶）", tag: "发育成茎和叶", explodeVec: [0, 1.25, 0.9], desc: "藏在两片子叶中间的嫩绿小芽！种子萌发时，胚芽会向上破土而出，发育成植物的茎和真叶！" });
+  lab.registerPart(radicleGroup, { id: "radicle", name: "🌱 胚根（向下扎根）", tag: "发育成植物根系", explodeVec: [-1.1, -0.85, 0.9], desc: "种子发芽时「最先突破种皮」的部分！无论种子怎么放，胚根总是向下生长，发育成吸收水分的根！" });
+
+  var rngExp = document.getElementById("rngExp"), valExp = document.getElementById("valExp");
+  var rngGerm = document.getElementById("rngGerm"), valGerm = document.getElementById("valGerm");
+  var germPct = 0;
+
+  function setExp(pct) {
+    rngExp.value = pct; valExp.textContent = pct + "%"; lab.setExplode(pct / 100);
+    // Also part front cotyledon forward for crystal-clear view of embryo
+    cotylFront.position.z = 0.06 + (pct / 100) * 1.15;
+  }
+
+  lab.onTick(function () {
+    var g = germPct / 100;
+    radicleGroup.scale.set(1 + g * 0.4, 1 + g * 1.65, 1 + g * 0.4);
+    plumuleGroup.scale.set(1 + g * 1.35, 1 + g * 1.85, 1 + g * 1.1);
+    plumuleGroup.position.y = 2.05 + g * 0.85;
+  });
+
+  document.getElementById("btnExplode").onclick = function () { setExp(100); };
+  document.getElementById("btnReset").onclick = function () { setExp(0); germPct = 0; rngGerm.value = 0; valGerm.textContent = "休眠期"; };
+  rngExp.oninput = function () { setExp(parseInt(this.value, 10)); };
+  rngGerm.oninput = function () {
+    germPct = parseInt(this.value, 10);
+    valGerm.textContent = germPct === 0 ? "休眠期" : (germPct < 45 ? "胚根先破皮" : (germPct < 80 ? "胚芽向上长" : "长成幼苗！"));
+    if (germPct > 10 && parseInt(rngExp.value, 10) < 40) setExp(55);
+  };
+  document.querySelectorAll("[data-pick]").forEach(function (b) { b.onclick = function () { lab.selectById(b.dataset.pick); }; });
+})();
+</script>
 </body>
 </html>

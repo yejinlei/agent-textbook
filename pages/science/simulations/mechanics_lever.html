@@ -1,536 +1,316 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>小学科学探究微仿真：杠杆的平衡规律（五年级上册·工具与技术）</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --primary: #38bdf8;
-      --accent: #f59e0b;
-      --success: #10b981;
-      --danger: #ef4444;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding: 16px;
-    }
-    header {
-      max-width: 1200px;
-      margin: 0 auto 16px auto;
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-    }
-    .badge {
-      background: rgba(168, 85, 247, 0.15);
-      color: #c084fc;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      font-size: 13px;
-      font-weight: 600;
-      border: 1px solid rgba(168, 85, 247, 0.3);
-    }
-    h1 { font-size: 1.25rem; font-weight: 700; }
-    .main-grid {
-      max-width: 1200px;
-      margin: 0 auto;
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 16px;
-      flex: 1;
-    }
-    @media (max-width: 900px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-    }
-    .canvas-container {
-      position: relative;
-      flex: 1;
-      min-height: 400px;
-      background: radial-gradient(circle at center, #1e293b 0%, #0b0f19 100%);
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid #283548;
-    }
-    canvas { width: 100%; height: 100%; display: block; }
-
-    .state-banner {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #151e2e;
-      border: 1px solid var(--border);
-    }
-    .state-balanced {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.3);
-    }
-    .state-tilted {
-      color: var(--accent);
-    }
-
-    .controls { display: flex; flex-direction: column; gap: 14px; }
-    .control-group {
-      background: #151e2e;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #233147;
-    }
-    .control-header {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .btn-row { display: flex; gap: 6px; }
-    button {
-      flex: 1;
-      background: #2563eb;
-      color: white;
-      border: none;
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    button:hover { background: #1d4ed8; }
-    button.secondary { background: #334155; }
-    button.secondary:hover { background: #475569; }
-
-    select {
-      width: 100%;
-      background: #1e293b;
-      border: 1px solid var(--border);
-      color: #fff;
-      padding: 8px;
-      border-radius: 6px;
-      outline: none;
-      font-size: 13px;
-    }
-    .data-table {
-      margin-top: 14px;
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    .data-table th, .data-table td {
-      border: 1px solid var(--border);
-      padding: 6px 8px;
-      text-align: center;
-    }
-    .data-table th { background: #151e2e; color: var(--muted); }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 杠杆平衡与力矩探究实验室 · 小学科学</title>
+<link rel="stylesheet" href="lib/lab3d.css">
 </head>
 <body>
-    <a href="index.html" style="position: fixed; top: 14px; right: 18px; z-index: 9999; background: #0f172a; color: #38bdf8; border: 1px solid #334155; padding: 6px 16px; border-radius: 999px; text-decoration: none; font-size: 0.82rem; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 6px; backdrop-filter: blur(8px); transition: all 0.2s;">← 返回实验大厅</a>
+<div id="canvas-wrap"></div>
 
+<div class="hud-top">
+  <div class="hud-title-card">
+    <h1><span class="hud-badge-3d">3D 力学</span> 杠杆平衡与力矩探究实验室</h1>
+    <div class="hud-sub">教科版小学科学 · 六年级上册《工具与技术》杠杆</div>
+  </div>
+  <a class="hud-switch-2d" href="mechanics_lever_2d.html" title="对比查看原 2D 版本">🔄 对比 2D 原版</a>
+</div>
 
-  <header>
-    <h1>⚖️ 杠杆平衡原理与动力臂探究（五年级上册·工具与技术）</h1>
-    <span class="badge">力矩平衡受控探究 · 纯静态</span>
-  </header>
-
-  <div class="main-grid">
-    <div class="panel">
-      <div class="canvas-container" id="container">
-        <canvas id="leverCanvas"></canvas>
-      </div>
-      <div class="state-banner" id="stateBanner">
-        <span id="stateText">⚖️ 杠杆状态：处于水平平衡！(动力×动力臂 = 阻力×阻力臂)</span>
-        <span id="leverTypeBadge" style="background: rgba(56,189,248,0.2); color: var(--primary); padding: 2px 8px; border-radius: 4px; font-size: 12px;">等臂杠杆</span>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h2 style="font-size: 1rem; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">⚙️ 钩码装配调控</h2>
-      
-      <div class="controls">
-        <!-- 左侧设置 -->
-        <div class="control-group">
-          <div class="control-header">
-            <span>🔴 左侧（阻力端）</span>
-            <span style="color: #f87171;" id="leftTorque">2格 × 2个 = 4</span>
-          </div>
-          <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-            <select id="leftPos">
-              <option value="1">距离支点 1 格</option>
-              <option value="2" selected>距离支点 2 格</option>
-              <option value="3">距离支点 3 格</option>
-              <option value="4">距离支点 4 格</option>
-              <option value="5">距离支点 5 格</option>
-            </select>
-          </div>
-          <div class="btn-row">
-            <button id="btnLeftMinus" class="secondary">- 减钩码</button>
-            <span style="display: flex; align-items: center; justify-content: center; width: 60px; font-weight: bold;" id="leftCount">2 个</span>
-            <button id="btnLeftPlus">+ 加钩码</button>
-          </div>
-        </div>
-
-        <!-- 右侧设置 -->
-        <div class="control-group">
-          <div class="control-header">
-            <span>🔵 右侧（动力端）</span>
-            <span style="color: #60a5fa;" id="rightTorque">2格 × 2个 = 4</span>
-          </div>
-          <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-            <select id="rightPos">
-              <option value="1">距离支点 1 格</option>
-              <option value="2" selected>距离支点 2 格</option>
-              <option value="3">距离支点 3 格</option>
-              <option value="4">距离支点 4 格</option>
-              <option value="5">距离支点 5 格</option>
-            </select>
-          </div>
-          <div class="btn-row">
-            <button id="btnRightMinus" class="secondary">- 减钩码</button>
-            <span style="display: flex; align-items: center; justify-content: center; width: 60px; font-weight: bold;" id="rightCount">2 个</span>
-            <button id="btnRightPlus">+ 加钩码</button>
-          </div>
-        </div>
-
-        <button id="btnRecord" style="background: #10b981;">📝 记录当前平衡数据到记录单</button>
-
-        <div style="font-size: 12px; color: var(--muted); line-height: 1.5; background: #151e2e; padding: 10px; border-radius: 6px; border-left: 3px solid var(--accent);">
-          📖 <strong>科学小知识</strong>：
-          - <strong>省力杠杆</strong>：动力臂 > 阻力臂（如开瓶器、羊角锤）；
-          - <strong>费力杠杆</strong>：动力臂 < 阻力臂（如镊子、钓鱼竿）；
-          - <strong>等臂杠杆</strong>：动力臂 = 阻力臂（如天平）。
-        </div>
-      </div>
+<aside class="hud-panel">
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>⚖️ 经典杠杆类型预设</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn active" id="btnEqual">⚖️ 等臂天平</button>
+      <button type="button" class="hud-btn" id="btnSave">💪 省力杠杆</button>
+      <button type="button" class="hud-btn" id="btnCost">⚡ 费力杠杆</button>
+      <button type="button" class="hud-btn emerald" id="btnExplode">💥 拆解结构</button>
     </div>
   </div>
 
-  <script>
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🎛️ 左侧（阻力端）调节</span></div>
+    <div class="hud-slider-row">
+      <div class="hud-slider-label"><span>左侧钩码数（阻力）</span><span class="hud-slider-val" id="valLW">2 个</span></div>
+      <input type="range" class="hud-slider" id="rngLW" min="1" max="5" step="1" value="2">
+    </div>
+    <div class="hud-slider-row">
+      <div class="hud-slider-label"><span>左侧挂点（阻力臂）</span><span class="hud-slider-val" id="valLD">3 格</span></div>
+      <input type="range" class="hud-slider" id="rngLD" min="1" max="5" step="1" value="3">
+    </div>
+  </div>
 
-    // === 原生 Web Audio 纯代码合成音效引擎 (零外部文件) ===
-    const Sound = {
-      ctx: null,
-      enabled: true,
-      init() {
-        if (!this.ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) this.ctx = new AudioContext();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-      },
-      // 清脆滴答声 (钟表/过零点)
-      tick() {
-        if (!this.enabled || !this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(1200, this.ctx.currentTime);
-        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.04);
-      },
-      // 成功提示音 (双音铜铃)
-      success() {
-        if (!this.enabled || !this.ctx) return;
-        [523.25, 659.25, 783.99].forEach((freq, idx) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + idx * 0.08);
-          gain.gain.setValueAtTime(0.12, this.ctx.currentTime + idx * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.08 + 0.35);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(this.ctx.currentTime + idx * 0.08);
-          osc.stop(this.ctx.currentTime + idx * 0.08 + 0.35);
-        });
-      },
-      // 金属碰撞/咔哒声 (开关/吸附/挂钩)
-      clack() {
-        if (!this.enabled || !this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(400, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(80, this.ctx.currentTime + 0.05);
-        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.05);
-      },
-      // 水花落水声 (浮力/入水)
-      plop() {
-        if (!this.enabled || !this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(600, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(220, this.ctx.currentTime + 0.12);
-        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.12);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.12);
-      },
-      // 警报声 (短路/沉没)
-      alarm() {
-        if (!this.enabled || !this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(880, this.ctx.currentTime);
-        osc.frequency.linearRampToValueAtTime(440, this.ctx.currentTime + 0.2);
-        gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.2);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.2);
-      }
-    };
-    window.addEventListener('click', () => Sound.init(), { once: true });
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🎛️ 右侧（动力端）调节</span></div>
+    <div class="hud-slider-row">
+      <div class="hud-slider-label"><span>右侧钩码数（动力）</span><span class="hud-slider-val" id="valRW">2 个</span></div>
+      <input type="range" class="hud-slider" id="rngRW" min="1" max="5" step="1" value="2">
+    </div>
+    <div class="hud-slider-row">
+      <div class="hud-slider-label"><span>右侧挂点（动力臂）</span><span class="hud-slider-val" id="valRD">3 格</span></div>
+      <input type="range" class="hud-slider" id="rngRD" min="1" max="5" step="1" value="3">
+    </div>
+  </div>
 
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>📊 力矩实时计算（F × L）</span></div>
+    <div class="hud-stat-grid">
+      <div class="hud-stat"><div class="hud-stat-k">左侧力矩</div><div class="hud-stat-v" id="stLT" style="color:#f87171;">2 × 3 = 6</div></div>
+      <div class="hud-stat"><div class="hud-stat-k">右侧力矩</div><div class="hud-stat-v" id="stRT" style="color:#38bdf8;">2 × 3 = 6</div></div>
+      <div class="hud-stat"><div class="hud-stat-k">杠杆状态</div><div class="hud-stat-v" id="stState" style="color:#34d399;">⚖️ 水平平衡</div></div>
+      <div class="hud-stat"><div class="hud-stat-k">杠杆类型</div><div class="hud-stat-v" id="stType">等臂杠杆</div></div>
+    </div>
+  </div>
 
-    const canvas = document.getElementById('leverCanvas');
-    const ctx = canvas.getContext('2d');
-    const container = document.getElementById('container');
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>👆 点选三要素看解析</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn" data-pick="fulcrum">🔺 支点</button>
+      <button type="button" class="hud-btn" data-pick="beam">📏 杠杆尺</button>
+      <button type="button" class="hud-btn" data-pick="leftWeight">🔴 阻力端</button>
+      <button type="button" class="hud-btn" data-pick="rightWeight">🔵 动力端</button>
+    </div>
+  </div>
+</aside>
 
-    let leftPos = 2; // 格数
-    let leftCount = 2; // 钩码数
-    let rightPos = 2;
-    let rightCount = 2;
+<div class="hud-info" id="infoCard">
+  <div class="hud-info-head">
+    <span class="hud-info-title" id="infoTitle">⚖️ 杠杆平衡定律 3D 实验台</span>
+    <span class="hud-info-tag" id="infoTag">阻力×阻力臂 = 动力×动力臂</span>
+  </div>
+  <div class="hud-info-body" id="infoBody">
+    杠杆由支点、动力点和阻力点三要素组成。当「左侧钩码数 × 格数 = 右侧钩码数 × 格数」时，杠杆尺处于水平平衡状态！试着调整滑块，找出省力杠杆（如撬棍、羊角锤）的规律。
+  </div>
+  <div class="hud-info-hint">🖱️ 拖拽 360° 观察杠杆尺刻度与金属钩码 · 拖动滑块实时体验力矩平衡</div>
+</div>
 
-    let currentAngle = 0; // 杠杆当前倾斜角度 (弧度)
-    let targetAngle = 0;
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/lab3d-core.js"></script>
+<script>
+(function () {
+  var wrap = document.getElementById("canvas-wrap");
+  var infoTitle = document.getElementById("infoTitle");
+  var infoTag = document.getElementById("infoTag");
+  var infoBody = document.getElementById("infoBody");
 
-    function resize() {
-      const rect = container.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
-      draw();
+  var lab = Lab3D.create(wrap, {
+    bg: 0x0f172a,
+    cameraPos: [0.8, 3.6, 10.2],
+    target: [0.5, 1.2, 0],
+    minDistance: 4.0,
+    maxDistance: 22,
+    ambientIntensity: 0.7,
+    onSelect: function (part) {
+      infoTitle.textContent = part.name;
+      infoTag.textContent = part.tag;
+      infoBody.textContent = part.desc;
     }
-    window.addEventListener('resize', resize);
+  });
+  var scene = lab.scene;
 
-    const leftPosSelect = document.getElementById('leftPos');
-    const rightPosSelect = document.getElementById('rightPos');
-    const leftCountEl = document.getElementById('leftCount');
-    const rightCountEl = document.getElementById('rightCount');
-    const leftTorqueEl = document.getElementById('leftTorque');
-    const rightTorqueEl = document.getElementById('rightTorque');
-    const stateBanner = document.getElementById('stateBanner');
-    const stateText = document.getElementById('stateText');
-    const leverTypeBadge = document.getElementById('leverTypeBadge');
+  var grid = new THREE.GridHelper(20, 20, 0x1e3a5f, 0x172554);
+  scene.add(grid);
 
-    leftPosSelect.addEventListener('change', (e) => { leftPos = parseInt(e.target.value); update(); });
-    rightPosSelect.addEventListener('change', (e) => { rightPos = parseInt(e.target.value); update(); });
+  var brassMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.78, roughness: 0.25 });
+  var steelMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.75, roughness: 0.3 });
+  var baseMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.2 });
 
-    document.getElementById('btnLeftPlus').addEventListener('click', () => { if (leftCount < 6) { leftCount++; Sound.clack(); update(); } });
-    document.getElementById('btnLeftMinus').addEventListener('click', () => { if (leftCount > 0) { leftCount--; Sound.clack(); update(); } });
-    document.getElementById('btnRightPlus').addEventListener('click', () => { if (rightCount < 6) { rightCount++; Sound.clack(); update(); } });
-    document.getElementById('btnRightMinus').addEventListener('click', () => { if (rightCount > 0) { rightCount--; Sound.clack(); update(); } });
+  // 1. Fulcrum Stand (支点)
+  var fulcrumGroup = new THREE.Group();
+  var standBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.26, 1.6), baseMat);
+  standBase.position.y = 0.13;
+  fulcrumGroup.add(standBase);
+  var pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 2.2, 20), steelMat);
+  pillar.position.y = 1.25;
+  fulcrumGroup.add(pillar);
+  var pivotPin = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.65, 20), brassMat);
+  pivotPin.rotation.x = Math.PI / 2;
+  pivotPin.position.y = 2.35;
+  fulcrumGroup.add(pivotPin);
+  scene.add(fulcrumGroup);
 
-    function update() {
-      leftCountEl.textContent = leftCount + ' 个';
-      rightCountEl.textContent = rightCount + ' 个';
+  lab.registerPart(fulcrumGroup, {
+    id: "fulcrum",
+    name: "🔺 支点（Fulcrum）",
+    tag: "杠杆旋转中心",
+    explodeVec: [0, -0.9, 0],
+    desc: "支撑着杠杆、使杠杆能围绕着转动的位置叫支点。支点越靠近重物（阻力点），动力臂就越长，撬起同样重的物体就越省力！"
+  });
 
-      const tL = leftPos * leftCount;
-      const tR = rightPos * rightCount;
+  // 2. Lever Beam Pivot Group
+  var beamPivot = new THREE.Group();
+  beamPivot.position.set(0, 2.35, 0);
+  scene.add(beamPivot);
 
-      leftTorqueEl.textContent = `${leftPos}格 × ${leftCount}个 = ${tL}`;
-      rightTorqueEl.textContent = `${rightPos}格 × ${rightCount}个 = ${tR}`;
+  var beamGroup = new THREE.Group();
+  var beamMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.3 });
+  var beamMesh = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.24, 0.22), beamMat);
+  beamGroup.add(beamMesh);
 
-      // 计算目标倾斜角 (最大限位 ±18度)
-      const maxTilt = 18 * Math.PI / 180;
-      if (tL === tR) {
-        targetAngle = 0;
-        stateBanner.className = 'state-banner state-balanced';
-        Sound.success();
-        stateText.textContent = '⚖️ 杠杆状态：处于水平平衡！(两边乘积相等)';
-      } else if (tL > tR) {
-        targetAngle = -maxTilt; // 左边下沉
-        stateBanner.className = 'state-banner state-tilted';
-        stateText.textContent = '↘️ 杠杆状态：左侧下沉（左边力矩更大）';
-      } else {
-        targetAngle = maxTilt;  // 右边下沉
-        stateBanner.className = 'state-banner state-tilted';
-        stateText.textContent = '↙️ 杠杆状态：右侧下沉（右边力矩更大）';
-      }
+  // Scale tick pins (-5..+5, spacing = 0.75)
+  var STEP = 0.75;
+  for (var i = -5; i <= 5; i++) {
+    var tick = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.032, 0.032, 0.34, 10),
+      i === 0 ? brassMat : new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
+    );
+    tick.position.set(i * STEP, 0, 0);
+    beamGroup.add(tick);
+  }
+  beamPivot.add(beamGroup);
 
-      // 判断杠杆类型 (以右侧为动力端)
-      if (rightPos > leftPos) {
-        leverTypeBadge.textContent = '省力杠杆 (动力臂>阻力臂)';
-        leverTypeBadge.style.color = '#34d399';
-      } else if (rightPos < leftPos) {
-        leverTypeBadge.textContent = '费力杠杆 (动力臂<阻力臂)';
-        leverTypeBadge.style.color = '#f87171';
-      } else {
-        leverTypeBadge.textContent = '等臂杠杆 (动力臂=阻力臂)';
-        leverTypeBadge.style.color = '#38bdf8';
-      }
+  lab.registerPart(beamGroup, {
+    id: "beam",
+    name: "📏 刻度杠杆尺",
+    tag: "力臂测量标尺",
+    explodeVec: [0, 0.9, 0.4],
+    desc: "硬直的杠杆尺两侧均匀分布着 1~5 格刻度。从支点到挂钩码位置的距离分别叫做阻力臂和动力臂。只有硬且不易弯曲的杆才能有效传递力。"
+  });
+
+  // 3. Left & Right Hanging Weight Assemblies (always stay vertical in world space!)
+  var leftHanger = new THREE.Group();
+  var rightHanger = new THREE.Group();
+  beamPivot.add(leftHanger);
+  beamPivot.add(rightHanger);
+
+  var leftMat = new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.45, roughness: 0.3 });
+  var rightMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.45, roughness: 0.3 });
+
+  function rebuildWeights(hanger, count, mat) {
+    while (hanger.children.length) {
+      var c = hanger.children[0];
+      if (c.geometry) c.geometry.dispose();
+      hanger.remove(c);
     }
+    var rod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.45, 10), steelMat);
+    rod.position.y = -0.22;
+    hanger.add(rod);
+    for (var k = 0; k < count; k++) {
+      var disk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.19, 24), mat);
+      disk.position.y = -0.50 - k * 0.22;
+      hanger.add(disk);
+    }
+  }
 
-    function draw() {
-      const rect = container.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
-      const cx = w / 2;
-      const cy = h / 2 - 20;
+  // Register hangers after initial build
+  rebuildWeights(leftHanger, 2, leftMat);
+  rebuildWeights(rightHanger, 2, rightMat);
 
-      // 弹性缓动趋近目标倾斜角
-      currentAngle += (targetAngle - currentAngle) * 0.1;
+  lab.registerPart(leftHanger, {
+    id: "leftWeight",
+    name: "🔴 左侧钩码（阻力点）",
+    tag: "重物与阻力臂",
+    explodeVec: [-1.1, -0.4, 0.6],
+    desc: "左侧挂的钩码代表要撬动的重物（阻力）。阻力大小 × 阻力臂格数 = 左侧力矩。阻力臂越短，需要用来克服它的右侧动力就越小！"
+  });
+  lab.registerPart(rightHanger, {
+    id: "rightWeight",
+    name: "🔵 右侧钩码（动力点）",
+    tag: "施力与动力臂",
+    explodeVec: [1.1, -0.4, 0.6],
+    desc: "右侧挂的钩码代表施加的动力。动力臂大于阻力臂时，用较小的动力就能撬动较重的物体，这就是省力杠杆（如撬棍、核桃夹、起瓶器）。"
+  });
 
-      ctx.clearRect(0, 0, w, h);
+  // State
+  var lW = 2, lD = 3, rW = 2, rD = 3;
+  var beamAngle = 0, beamVel = 0, targetAngle = 0;
 
-      // 1. 绘制固定支架与底座
-      ctx.fillStyle = '#64748b';
-      // 三角形支点
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx - 24, cy + 90);
-      ctx.lineTo(cx + 24, cy + 90);
-      ctx.closePath();
-      ctx.fill();
-      // 底座
-      ctx.fillRect(cx - 60, cy + 90, 120, 12);
+  var rngLW = document.getElementById("rngLW"), valLW = document.getElementById("valLW");
+  var rngLD = document.getElementById("rngLD"), valLD = document.getElementById("valLD");
+  var rngRW = document.getElementById("rngRW"), valRW = document.getElementById("valRW");
+  var rngRD = document.getElementById("rngRD"), valRD = document.getElementById("valRD");
+  var stLT = document.getElementById("stLT"), stRT = document.getElementById("stRT");
+  var stState = document.getElementById("stState"), stType = document.getElementById("stType");
 
-      // 2. 旋转绘制杠杆尺
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(currentAngle);
+  function syncLever() {
+    valLW.textContent = lW + " 个"; rngLW.value = lW;
+    valLD.textContent = lD + " 格"; rngLD.value = lD;
+    valRW.textContent = rW + " 个"; rngRW.value = rW;
+    valRD.textContent = rD + " 格"; rngRD.value = rD;
 
-      const leverLen = Math.min(w * 0.8, 520);
-      const halfLen = leverLen / 2;
-      const slotDist = (halfLen - 20) / 5; // 每格距离
+    rebuildWeights(leftHanger, lW, leftMat);
+    rebuildWeights(rightHanger, rW, rightMat);
+    leftHanger.position.set(-lD * STEP, -0.1, 0);
+    rightHanger.position.set(rD * STEP, -0.1, 0);
+    // Update basePos for explode core
+    lab.parts.forEach(function (p) {
+      if (p.id === "leftWeight") p.basePos.set(-lD * STEP, -0.1, 0);
+      if (p.id === "rightWeight") p.basePos.set(rD * STEP, -0.1, 0);
+    });
 
-      // 杠杆尺木条
-      ctx.fillStyle = '#fde68a';
-      ctx.strokeStyle = '#d97706';
-      ctx.lineWidth = 2;
-      ctx.fillRect(-halfLen, -10, leverLen, 20);
-      ctx.strokeRect(-halfLen, -10, leverLen, 20);
+    var lt = lW * lD;
+    var rt = rW * rD;
+    stLT.textContent = lW + " × " + lD + " = " + lt;
+    stRT.textContent = rW + " × " + rD + " = " + rt;
 
-      // 支点中心螺母
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.arc(0, 0, 6, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 刻度线与挂钩 (左右各 5 格)
-      ctx.font = '10px monospace';
-      ctx.textAlign = 'center';
-
-      for (let i = 1; i <= 5; i++) {
-        // 左边刻度
-        const lx = -i * slotDist;
-        ctx.strokeStyle = '#92400e';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(lx, -10);
-        ctx.lineTo(lx, 10);
-        ctx.stroke();
-
-        ctx.fillStyle = '#78350f';
-        ctx.fillText(i, lx, -14);
-
-        // 左挂钩
-        ctx.beginPath();
-        ctx.arc(lx, 14, 3, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // 右边刻度
-        const rx = i * slotDist;
-        ctx.beginPath();
-        ctx.moveTo(rx, -10);
-        ctx.lineTo(rx, 10);
-        ctx.stroke();
-
-        ctx.fillText(i, rx, -14);
-
-        // 右挂钩
-        ctx.beginPath();
-        ctx.arc(rx, 14, 3, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // 3. 绘制挂在钩上的钩码串
-      // 左侧钩码
-      if (leftCount > 0) {
-        const lx = -leftPos * slotDist;
-        drawWeights(lx, 14, leftCount, '#f87171');
-      }
-
-      // 右侧钩码
-      if (rightCount > 0) {
-        const rx = rightPos * slotDist;
-        drawWeights(rx, 14, rightCount, '#60a5fa');
-      }
-
-      ctx.restore();
-
-      requestAnimationFrame(draw);
+    if (lt === rt) {
+      targetAngle = 0;
+      stState.textContent = "⚖️ 水平平衡";
+      stState.style.color = "#34d399";
+    } else if (lt > rt) {
+      targetAngle = Math.min(0.36, 0.14 + (lt - rt) * 0.025);
+      stState.textContent = "↙ 左侧下沉";
+      stState.style.color = "#f87171";
+    } else {
+      targetAngle = -Math.min(0.36, 0.14 + (rt - lt) * 0.025);
+      stState.textContent = "↘ 右侧下沉";
+      stState.style.color = "#38bdf8";
     }
 
-    function drawWeights(x, startY, count, color) {
-      for (let i = 0; i < count; i++) {
-        const y = startY + 6 + i * 14;
-        // 挂钩线
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(x, y - 6);
-        ctx.lineTo(x, y);
-        ctx.stroke();
+    if (rD > lD) stType.textContent = "💪 省力杠杆";
+    else if (rD < lD) stType.textContent = "⚡ 费力杠杆";
+    else stType.textContent = "⚖️ 等臂杠杆";
+  }
 
-        // 钩码金属块
-        ctx.fillStyle = color;
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1;
-        ctx.fillRect(x - 12, y, 24, 11);
-        ctx.strokeRect(x - 12, y, 24, 11);
-      }
-    }
+  lab.onTick(function (dt) {
+    // Spring-damper physical beam motion
+    var force = (targetAngle - beamAngle) * 28;
+    beamVel = (beamVel + force * dt) * Math.pow(0.08, dt);
+    beamAngle += beamVel * dt;
+    beamPivot.rotation.z = beamAngle;
+    // Counter-rotate hangers so gravity keeps weights hanging straight down!
+    leftHanger.rotation.z = -beamAngle;
+    rightHanger.rotation.z = -beamAngle;
+  });
 
-    resize();
-    update();
-  </script>
+  function setPresetBtn(id) {
+    ["btnEqual", "btnSave", "btnCost"].forEach(function (k) {
+      document.getElementById(k).classList.toggle("active", k === id);
+    });
+  }
+  document.getElementById("btnEqual").onclick = function () { lW = 2; lD = 3; rW = 2; rD = 3; setPresetBtn("btnEqual"); syncLever(); };
+  document.getElementById("btnSave").onclick = function () {
+    lW = 4; lD = 1; rW = 1; rD = 4; setPresetBtn("btnSave"); syncLever();
+    infoTitle.textContent = "💪 省力杠杆（1个钩码撬动4个钩码！）";
+    infoTag.textContent = "动力臂 > 阻力臂";
+    infoBody.textContent = "右侧动力臂（4格）是左侧阻力臂（1格）的 4 倍，因此只需 1 个钩码就能与左侧 4 个钩码达到完美平衡！这就是“给我一个支点，我能撬动地球”的原理。";
+  };
+  document.getElementById("btnCost").onclick = function () {
+    lW = 1; lD = 4; rW = 4; rD = 1; setPresetBtn("btnCost"); syncLever();
+    infoTitle.textContent = "⚡ 费力杠杆（省距离、动作快）";
+    infoTag.textContent = "动力臂 < 阻力臂";
+    infoBody.textContent = "动力臂小于阻力臂时虽然费力，但阻力端移动距离更大、速度更快。生活中的筷子、镊子、钓鱼竿和人的手臂都是费力杠杆！";
+  };
+
+  var exploded = false;
+  document.getElementById("btnExplode").onclick = function () {
+    exploded = !exploded;
+    lab.setExplode(exploded ? 1 : 0);
+    this.textContent = exploded ? "🧲 复位杠杆" : "💥 拆解结构";
+  };
+
+  rngLW.oninput = function () { lW = parseInt(this.value, 10); syncLever(); };
+  rngLD.oninput = function () { lD = parseInt(this.value, 10); syncLever(); };
+  rngRW.oninput = function () { rW = parseInt(this.value, 10); syncLever(); };
+  rngRD.oninput = function () { rD = parseInt(this.value, 10); syncLever(); };
+
+  document.querySelectorAll("[data-pick]").forEach(function (btn) {
+    btn.onclick = function () { lab.selectById(btn.dataset.pick); };
+  });
+
+  syncLever();
+})();
+</script>
 </body>
 </html>

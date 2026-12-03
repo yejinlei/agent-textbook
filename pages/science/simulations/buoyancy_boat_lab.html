@@ -1,511 +1,316 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>小学科学探究微仿真：浮力与橡皮泥造船实验（五年级下册·船的研究）</title>
-  <style>
-    :root {
-      --bg: #0b0f19;
-      --card: #151e2e;
-      --border: #233147;
-      --primary: #38bdf8;
-      --water: #0284c7;
-      --accent: #f59e0b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding: 16px;
-    }
-    header {
-      max-width: 1200px;
-      margin: 0 auto 16px auto;
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-    }
-    .badge {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--primary);
-      padding: 4px 10px;
-      border-radius: 9999px;
-      font-size: 13px;
-      font-weight: 600;
-      border: 1px solid rgba(56, 189, 248, 0.3);
-    }
-    h1 { font-size: 1.25rem; font-weight: 700; }
-    .main-grid {
-      max-width: 1200px;
-      margin: 0 auto;
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 16px;
-      flex: 1;
-    }
-    @media (max-width: 900px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-    }
-    .canvas-box {
-      flex: 1;
-      min-height: 420px;
-      background: radial-gradient(circle at center, #111a2d 0%, #050811 100%);
-      border-radius: 8px;
-      position: relative;
-      overflow: hidden;
-      border: 1px solid #1a273f;
-    }
-    canvas { width: 100%; height: 100%; display: block; }
-
-    .controls { display: flex; flex-direction: column; gap: 14px; }
-    .control-group {
-      background: #101624;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #233147;
-    }
-    .control-header {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    button {
-      background: #1e293b;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    button:hover { background: #334155; }
-    button.active {
-      background: var(--primary);
-      color: #0b0f19;
-      border-color: var(--primary);
-    }
-    .btn-row { display: flex; gap: 8px; }
-
-    .state-banner {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      background: #101624;
-      border: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 浮力与造船工程实验室 · 小学科学</title>
+<link rel="stylesheet" href="lib/lab3d.css">
 </head>
 <body>
-    <a href="index.html" style="position: fixed; top: 14px; right: 18px; z-index: 9999; background: #0f172a; color: #38bdf8; border: 1px solid #334155; padding: 6px 16px; border-radius: 999px; text-decoration: none; font-size: 0.82rem; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 6px; backdrop-filter: blur(8px); transition: all 0.2s;">← 返回实验大厅</a>
+<div id="canvas-wrap"></div>
 
+<div class="hud-top">
+  <div class="hud-title-card">
+    <h1><span class="hud-badge-3d">3D 浮力</span> 浮力与橡皮泥造船工程实验室</h1>
+    <div class="hud-sub">教科版小学科学 · 五年级下册《船的研究》核心实验</div>
+  </div>
+  <a class="hud-switch-2d" href="buoyancy_boat_lab_2d.html" title="对比查看原 2D 版本">🔄 对比 2D 原版</a>
+</div>
 
-  <header>
-    <h1>🚢 浮力与排水量：橡皮泥造船比赛（五年级下册·船的研究）</h1>
-    <span class="badge">浮沉条件与载重工程设计 · 纯静态</span>
-  </header>
-
-  <div class="main-grid">
-    <div class="panel">
-      <div class="canvas-box" id="container">
-        <canvas id="boatCanvas"></canvas>
-      </div>
-      <div class="state-banner" id="stateBanner">
-        <span id="stateText">⛵ 状态：宽体船舱漂浮在水面 (浮力 = 自身重力 + 垫圈重力)</span>
-        <span id="loadText" style="color: var(--accent); font-weight: bold;">载重：0 个垫圈</span>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h2 style="font-size: 1rem; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">⚙️ 形状塑造与载重测试</h2>
-      
-      <div class="controls">
-        <!-- 形状切换 -->
-        <div class="control-group">
-          <div class="control-header"><span>橡皮泥形状改变（质量相同 50g）</span></div>
-          <div class="btn-grid">
-            <button id="shapeBall">实心圆球 (下沉)</button>
-            <button id="shapeBoat" class="active">中空大船舱 (漂浮)</button>
-          </div>
-        </div>
-
-        <!-- 船舱底面积调节 -->
-        <div class="control-group" id="widthGroup">
-          <div class="control-header">
-            <span>船底宽度设计</span>
-            <span style="color: var(--primary); font-weight: bold;" id="valWidth">宽体船 (排开更多水)</span>
-          </div>
-          <div class="btn-grid">
-            <button id="widthNarrow">窄船舱</button>
-            <button id="widthWide" class="active">宽底大船舱</button>
-          </div>
-        </div>
-
-        <!-- 垫圈装载 -->
-        <div class="control-group">
-          <div class="control-header">
-            <span>装载垫圈 (增加载重量)</span>
-            <span style="color: var(--accent); font-weight: bold;" id="washerCount">0 / 8 个</span>
-          </div>
-          <div class="btn-row">
-            <button id="btnMinusWasher">- 取出垫圈</button>
-            <button id="btnAddWasher" style="background: #2563eb; color: #fff;">+ 放入垫圈测试</button>
-          </div>
-        </div>
-
-        <button id="btnReset" style="background: #334155; color: #fff;">↺ 重置实验水槽</button>
-
-        <div style="font-size: 12px; color: var(--muted); line-height: 1.6; background: #101624; padding: 10px; border-radius: 6px; border-left: 3px solid var(--primary);">
-          📖 <strong>科学核心原理</strong>：
-          - <strong>沉浮秘密</strong>：橡皮泥做成实心球时，排开的水量很小，受到的<strong>浮力小于重力</strong>，所以下沉；
-          - <strong>造船工程</strong>：捏成中空船形后，排开的水量<strong>大大增加</strong>，受到的<strong>浮力增大</strong>，因而能够浮在水面上并承载重物！
-        </div>
-      </div>
+<aside class="hud-panel">
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🚢 船体形状方案（等质量橡皮泥）</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn" id="btnBall">🪨 实心泥球</button>
+      <button type="button" class="hud-btn active" id="btnSmall">🛶 挖空小船</button>
+      <button type="button" class="hud-btn full" id="btnLarge">🚢 宽底大货船（大排开水量）</button>
     </div>
   </div>
 
-  <script>
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>📦 载重与力学矢量</span></div>
+    <div class="hud-slider-row">
+      <div class="hud-slider-label"><span>装载金属货物数量</span><span class="hud-slider-val" id="valCargo">2 箱</span></div>
+      <input type="range" class="hud-slider" id="rngCargo" min="0" max="10" step="1" value="2">
+    </div>
+    <div class="hud-btn-grid" style="margin-top:8px;">
+      <button type="button" class="hud-btn active" id="btnArrows">↕️ 浮力箭头: 开</button>
+      <button type="button" class="hud-btn emerald" id="btnReset">🔄 重置视角</button>
+    </div>
+  </div>
 
-    // === 原生 Web Audio 纯代码合成音效引擎 (零外部文件) ===
-    const Sound = {
-      ctx: null,
-      enabled: true,
-      init() {
-        if (!this.ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) this.ctx = new AudioContext();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-      },
-      // 清脆滴答声 (钟表/过零点)
-      tick() {
-        if (!this.enabled || !this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(1200, this.ctx.currentTime);
-        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.04);
-      },
-      // 成功提示音 (双音铜铃)
-      success() {
-        if (!this.enabled || !this.ctx) return;
-        [523.25, 659.25, 783.99].forEach((freq, idx) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + idx * 0.08);
-          gain.gain.setValueAtTime(0.12, this.ctx.currentTime + idx * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.08 + 0.35);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(this.ctx.currentTime + idx * 0.08);
-          osc.stop(this.ctx.currentTime + idx * 0.08 + 0.35);
-        });
-      },
-      // 金属碰撞/咔哒声 (开关/吸附/挂钩)
-      clack() {
-        if (!this.enabled || !this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(400, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(80, this.ctx.currentTime + 0.05);
-        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.05);
-      },
-      // 水花落水声 (浮力/入水)
-      plop() {
-        if (!this.enabled || !this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(600, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(220, this.ctx.currentTime + 0.12);
-        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.12);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.12);
-      },
-      // 警报声 (短路/沉没)
-      alarm() {
-        if (!this.enabled || !this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(880, this.ctx.currentTime);
-        osc.frequency.linearRampToValueAtTime(440, this.ctx.currentTime + 0.2);
-        gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.2);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.2);
-      }
-    };
-    window.addEventListener('click', () => Sound.init(), { once: true });
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>📊 实时浮沉监测</span></div>
+    <div class="hud-stat-grid">
+      <div class="hud-stat"><div class="hud-stat-k">浮沉状态</div><div class="hud-stat-v" id="stFloat" style="color:#34d399;">⛵ 稳定漂浮</div></div>
+      <div class="hud-stat"><div class="hud-stat-k">最大载重</div><div class="hud-stat-v" id="stMax">5 箱</div></div>
+      <div class="hud-stat"><div class="hud-stat-k">向上浮力 F浮</div><div class="hud-stat-v" id="stBuoy" style="color:#38bdf8;">4.0 N</div></div>
+      <div class="hud-stat"><div class="hud-stat-k">向下重力 G</div><div class="hud-stat-v" id="stGrav" style="color:#f87171;">4.0 N</div></div>
+    </div>
+  </div>
 
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>👆 点选水箱结构看解析</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn" data-pick="hull">⛵ 船体外壳</button>
+      <button type="button" class="hud-btn" data-pick="water">💧 排开的水</button>
+    </div>
+  </div>
+</aside>
 
-    const canvas = document.getElementById('boatCanvas');
-    const ctx = canvas.getContext('2d');
-    const container = document.getElementById('container');
+<div class="hud-info" id="infoCard">
+  <div class="hud-info-head">
+    <span class="hud-info-title" id="infoTitle">⛵ 沉的材料也能造大船！</span>
+    <span class="hud-info-tag" id="infoTag">阿基米德浮力原理</span>
+  </div>
+  <div class="hud-info-body" id="infoBody">
+    同样一块橡皮泥，揉成实心球排开的水量太小（浮力＜重力）会直接沉底；把它挖空做成船形，排开的水量大大增加（浮力＝重力），就能浮在水面上并装载货物！增大船体底面积，最大载重量会进一步提升。
+  </div>
+  <div class="hud-info-hint">🖱️ 拖拽 360° 透过玻璃水箱观察吃水线深度 · 拖动滑块往船舱里加装货物</div>
+</div>
 
-    let shape = 'boat'; // 'ball' or 'boat'
-    let boatWidth = 'wide'; // 'narrow' or 'wide'
-    let washers = 0; // 垫圈数量 (最大载重：宽船8个沉，窄船5个沉)
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/lab3d-core.js"></script>
+<script>
+(function () {
+  var wrap = document.getElementById("canvas-wrap");
+  var infoTitle = document.getElementById("infoTitle");
+  var infoTag = document.getElementById("infoTag");
+  var infoBody = document.getElementById("infoBody");
 
-    function resize() {
-      const rect = container.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
-      draw();
+  var lab = Lab3D.create(wrap, {
+    bg: 0x0b1220,
+    cameraPos: [4.2, 3.6, 7.8],
+    target: [0.4, 0.2, 0],
+    minDistance: 4.0,
+    maxDistance: 20,
+    ambientIntensity: 0.72,
+    onSelect: function (part) {
+      infoTitle.textContent = part.name;
+      infoTag.textContent = part.tag;
+      infoBody.textContent = part.desc;
     }
-    window.addEventListener('resize', resize);
+  });
+  var scene = lab.scene;
 
-    const shapeBall = document.getElementById('shapeBall');
-    const shapeBoat = document.getElementById('shapeBoat');
-    const widthNarrow = document.getElementById('widthNarrow');
-    const widthWide = document.getElementById('widthWide');
-    const widthGroup = document.getElementById('widthGroup');
-    const washerCount = document.getElementById('washerCount');
-    const stateText = document.getElementById('stateText');
-    const loadText = document.getElementById('loadText');
+  // 1. Transparent Glass Water Tank
+  var tankGroup = new THREE.Group();
+  var tankFloor = new THREE.Mesh(
+    new THREE.BoxGeometry(6.8, 0.22, 4.4),
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 })
+  );
+  tankFloor.position.y = -2.1;
+  tankGroup.add(tankFloor);
 
-    shapeBall.addEventListener('click', () => {
-      shape = 'ball';
-      shapeBall.className = 'active';
-      shapeBoat.className = '';
-      widthGroup.style.display = 'none';
-      washers = 0;
-      updateUI();
-      draw();
+  // Glass walls wireframe + faint acrylic panels
+  var glassBox = new THREE.BoxGeometry(6.6, 3.6, 4.2);
+  var glassEdges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(glassBox),
+    new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.55 })
+  );
+  glassEdges.position.y = -0.2;
+  tankGroup.add(glassEdges);
+
+  // Translucent Water Volume (top surface at y = 0.6)
+  var waterMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0ea5e9, transparent: true, opacity: 0.32, roughness: 0.12, metalness: 0.05, side: THREE.DoubleSide
+  });
+  var waterVol = new THREE.Mesh(new THREE.BoxGeometry(6.52, 2.58, 4.12), waterMat);
+  waterVol.position.y = -0.7;
+  tankGroup.add(waterVol);
+
+  // Waterline rim highlight
+  var waterTop = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.52, 4.12),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
+  );
+  waterTop.rotation.x = -Math.PI / 2;
+  waterTop.position.y = 0.59;
+  tankGroup.add(waterTop);
+  scene.add(tankGroup);
+
+  lab.registerPart(waterVol, {
+    id: "water",
+    name: "💧 水箱与排开的水量",
+    tag: "浮力来源",
+    desc: "物体浸入水中排开的水越多，水给物体向上的浮力就越大。透过玻璃水箱侧壁，可以清晰看到装货越多、船体吃水线越深！"
+  });
+
+  // 2. Boat / Clay Hull Group (moves vertically with physics)
+  var vesselRoot = new THREE.Group();
+  vesselRoot.position.y = 0.45;
+  scene.add(vesselRoot);
+
+  var clayMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.52, metalness: 0.08 });
+  var hullInnerGroup = new THREE.Group();
+  vesselRoot.add(hullInnerGroup);
+
+  // Solid clay ball
+  var ballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.68, 28, 28), clayMat);
+  ballMesh.visible = false;
+  hullInnerGroup.add(ballMesh);
+
+  // Build open-top rectangular boat hull helper
+  function createOpenBoat(len, wid, dep, colorHex) {
+    var g = new THREE.Group();
+    var m = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45, metalness: 0.1 });
+    var t = 0.12;
+    // Bottom
+    var bot = new THREE.Mesh(new THREE.BoxGeometry(len, t, wid), m);
+    bot.position.y = -dep / 2;
+    g.add(bot);
+    // 4 walls
+    var wF = new THREE.Mesh(new THREE.BoxGeometry(len, dep, t), m); wF.position.z = wid / 2; g.add(wF);
+    var wB = new THREE.Mesh(new THREE.BoxGeometry(len, dep, t), m); wB.position.z = -wid / 2; g.add(wB);
+    var wL = new THREE.Mesh(new THREE.BoxGeometry(t, dep, wid), m); wL.position.x = -len / 2; g.add(wL);
+    var wR = new THREE.Mesh(new THREE.BoxGeometry(t, dep, wid), m); wR.position.x = len / 2; g.add(wR);
+    return g;
+  }
+
+  var smallBoat = createOpenBoat(2.1, 1.35, 0.72, 0xf97316);
+  var largeBoat = createOpenBoat(3.35, 2.05, 0.88, 0x10b981);
+  largeBoat.visible = false;
+  hullInnerGroup.add(smallBoat, largeBoat);
+
+  // Cargo crates inside boat
+  var cargoGroup = new THREE.Group();
+  vesselRoot.add(cargoGroup);
+  var cargoMeshes = [];
+  var cargoMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.55, roughness: 0.35 });
+  for (var i = 0; i < 10; i++) {
+    var cm = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.28, 0.38), cargoMat);
+    cargoGroup.add(cm);
+    cargoMeshes.push(cm);
+  }
+
+  lab.registerPart(hullInnerGroup, {
+    id: "hull",
+    name: "⛵ 橡皮泥船体（排开水量）",
+    tag: "造船工程",
+    desc: "钢铁和橡皮泥本身都会沉入水底，但把它们做成空心、宽底的船形后，内部充满了空气，整个船的平均密度小于水，能排开大量的水获得巨大浮力！"
+  });
+
+  // 3. 3D Force Vectors (Buoyancy UP cyan, Gravity DOWN red)
+  var arrowGroup = new THREE.Group();
+  vesselRoot.add(arrowGroup);
+  var buoyArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-0.35, 0.1, 0), 1.4, 0x38bdf8, 0.32, 0.2);
+  var gravArrow = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0.35, 0.1, 0), 1.4, 0xef4444, 0.32, 0.2);
+  arrowGroup.add(buoyArrow, gravArrow);
+
+  // State
+  var hullType = "small"; // ball, small, large
+  var cargoCount = 2;
+  var showArrows = true;
+  var targetY = 0.52;
+  var sunk = false;
+
+  var valCargo = document.getElementById("valCargo");
+  var stFloat = document.getElementById("stFloat");
+  var stMax = document.getElementById("stMax");
+  var stBuoy = document.getElementById("stBuoy");
+  var stGrav = document.getElementById("stGrav");
+
+  function updatePhysics() {
+    ballMesh.visible = (hullType === "ball");
+    smallBoat.visible = (hullType === "small");
+    largeBoat.visible = (hullType === "large");
+
+    var maxCap = hullType === "ball" ? 0 : (hullType === "small" ? 5 : 10);
+    var activeCargo = hullType === "ball" ? 0 : cargoCount;
+    var baseMass = 2.0; // N
+    var totalGrav = baseMass + activeCargo * 1.0;
+    var maxBuoy = hullType === "ball" ? 1.2 : (baseMass + maxCap * 1.0 + 0.5);
+
+    // Position cargo neatly in boat
+    var cols = hullType === "large" ? 5 : 3;
+    var yBase = hullType === "large" ? -0.22 : -0.15;
+    cargoMeshes.forEach(function (cm, idx) {
+      cm.visible = idx < activeCargo;
+      if (!cm.visible) return;
+      var layer = Math.floor(idx / cols);
+      var col = idx % cols;
+      var xOff = (col - (Math.min(cols, activeCargo) - 1) / 2) * 0.46;
+      var zOff = (layer % 2 === 0 ? -0.24 : 0.24) * (hullType === "large" ? 1.2 : 0.7);
+      cm.position.set(xOff, yBase + Math.floor(layer / 2) * 0.30, zOff);
     });
 
-    shapeBoat.addEventListener('click', () => {
-      shape = 'boat';
-      shapeBoat.className = 'active';
-      shapeBall.className = '';
-      widthGroup.style.display = 'block';
-      updateUI();
-      draw();
-    });
+    sunk = (totalGrav > maxBuoy) || (hullType === "ball");
+    var actualBuoy = sunk ? maxBuoy : totalGrav;
 
-    widthNarrow.addEventListener('click', () => {
-      boatWidth = 'narrow';
-      widthNarrow.className = 'active';
-      widthWide.className = '';
-      document.getElementById('valWidth').textContent = '窄船舱 (吃水较深)';
-      checkSink();
-      draw();
-    });
-
-    widthWide.addEventListener('click', () => {
-      boatWidth = 'wide';
-      widthWide.className = 'active';
-      widthNarrow.className = '';
-      document.getElementById('valWidth').textContent = '宽底大船舱 (排开更多水)';
-      checkSink();
-      draw();
-    });
-
-    document.getElementById('btnAddWasher').addEventListener('click', () => {
-      if (shape === 'boat' && washers < 12) {
-        washers++; Sound.plop();
-        checkSink();
-        draw();
-      }
-    });
-
-    document.getElementById('btnMinusWasher').addEventListener('click', () => {
-      if (washers > 0) {
-        washers--;
-        checkSink();
-        draw();
-      }
-    });
-
-    document.getElementById('btnReset').addEventListener('click', () => {
-      washers = 0;
-      shape = 'boat';
-      boatWidth = 'wide';
-      shapeBoat.className = 'active';
-      shapeBall.className = '';
-      widthGroup.style.display = 'block';
-      widthWide.className = 'active';
-      widthNarrow.className = '';
-      updateUI();
-      draw();
-    });
-
-    function checkSink() {
-      washerCount.textContent = `${washers} 个垫圈`;
-      loadText.textContent = `载重：${washers} 个垫圈`;
-
-      const maxCapacity = boatWidth === 'wide' ? 8 : 4;
-      if (washers > maxCapacity) {
-        Sound.alarm();
-        stateText.textContent = `⚠️ 超载进水！总重力超过最大浮力，船体沉没入水底！`;
-        stateText.style.color = '#f87171';
-      } else {
-        stateText.textContent = `⛵ 稳定漂浮中！(排开水量增大，浮力 = 船体重力 + 垫圈重力)`;
-        stateText.style.color = '#34d399';
-      }
-    }
-
-    function updateUI() {
-      if (shape === 'ball') {
-        stateText.textContent = `🔴 实心球：排开水量过小，受到浮力 < 重力，沉没于水底。`;
-        stateText.style.color = '#f87171';
-        loadText.textContent = `无法载重`;
-      } else {
-        checkSink();
-      }
-    }
-
-    function draw() {
-      const rect = container.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
-      const cx = w / 2;
-      const waterY = h * 0.42;
-
-      ctx.clearRect(0, 0, w, h);
-
-      // 1. 绘制透明玻璃水槽与蓝色水体
-      // 水体渐变
-      const waterGrad = ctx.createLinearGradient(0, waterY, 0, h);
-      waterGrad.addColorStop(0, 'rgba(2, 132, 199, 0.5)');
-      waterGrad.addColorStop(1, 'rgba(3, 105, 161, 0.85)');
-
-      ctx.fillStyle = waterGrad;
-      ctx.fillRect(40, waterY, w - 80, h - waterY - 30);
-
-      // 水面动态波动波浪线
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(40, waterY);
-      ctx.lineTo(w - 40, waterY);
-      ctx.stroke();
-
-      // 水槽玻璃边框
-      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(40, waterY - 40, w - 80, h - waterY + 10);
-
-      // 2. 绘制橡皮泥物体
-      if (shape === 'ball') {
-        // 实心球：直接沉在水槽底部
-        const ballY = h - 55;
-        ctx.beginPath();
-        ctx.arc(cx, ballY, 24, 0, Math.PI * 2);
-        ctx.fillStyle = '#f59e0b';
-        ctx.fill();
-        ctx.strokeStyle = '#d97706';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 11px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('实心球 50g', cx, ballY + 4);
-      } else {
-        // 船形
-        const maxCapacity = boatWidth === 'wide' ? 8 : 4;
-        const isSunk = washers > maxCapacity;
-        const boatW = boatWidth === 'wide' ? 170 : 100;
-        const boatH = 36;
-
-        // 吃水深度随垫圈增加而下潜
-        let floatY = waterY - 14 + (washers * 2.8);
-        if (isSunk) {
-          floatY = h - 65; // 沉底
-        }
-
-        ctx.save();
-        ctx.translate(cx, floatY);
-
-        // 船体梯形剖面
-        ctx.beginPath();
-        ctx.moveTo(-boatW / 2, 0);
-        ctx.lineTo(-boatW / 2 + 18, boatH);
-        ctx.lineTo(boatW / 2 - 18, boatH);
-        ctx.lineTo(boatW / 2, 0);
-        ctx.closePath();
-
-        ctx.fillStyle = '#f59e0b';
-        ctx.fill();
-        ctx.strokeStyle = '#d97706';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        // 内部中空仓
-        ctx.fillStyle = isSunk ? 'rgba(2, 132, 199, 0.8)' : '#fde68a';
-        ctx.fillRect(-boatW / 2 + 10, 4, boatW - 20, 8);
-
-        // 绘制装载在船内的垫圈
-        for (let i = 0; i < washers; i++) {
-          const wx = -boatW / 2 + 25 + (i % 6) * 18;
-          const wy = Math.floor(i / 6) * -10 + 6;
-
-          ctx.fillStyle = '#94a3b8';
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(wx, wy, 7, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        }
-
-        ctx.restore();
-      }
+    if (sunk) {
+      targetY = hullType === "ball" ? -1.32 : -1.55;
+      stFloat.textContent = hullType === "ball" ? "⬇️ 直接沉底" : "🌊 超载沉没！";
+      stFloat.style.color = "#ef4444";
+    } else {
+      // Waterline sinks smoothly deeper as load approaches maxCap
+      var loadRatio = maxCap > 0 ? (activeCargo / maxCap) : 0;
+      targetY = 0.62 - loadRatio * 0.42;
+      stFloat.textContent = "⛵ 稳定漂浮";
+      stFloat.style.color = "#34d399";
     }
 
-    resize();
-    updateUI();
-  </script>
+    stMax.textContent = hullType === "ball" ? "0 箱（会沉）" : (maxCap + " 箱");
+    stBuoy.textContent = actualBuoy.toFixed(1) + " N";
+    stGrav.textContent = totalGrav.toFixed(1) + " N";
+
+    buoyArrow.setLength(0.65 + actualBuoy * 0.16, 0.28, 0.18);
+    gravArrow.setLength(0.65 + totalGrav * 0.16, 0.28, 0.18);
+    arrowGroup.visible = showArrows;
+  }
+
+  lab.onTick(function (dt, elapsed) {
+    var bob = sunk ? 0 : Math.sin(elapsed * 2.4) * 0.045;
+    vesselRoot.position.y += ((targetY + bob) - vesselRoot.position.y) * Math.min(1, dt * 4.5);
+    vesselRoot.rotation.z = sunk ? (hullType === "ball" ? 0 : 0.18) : Math.sin(elapsed * 1.9) * 0.03;
+    vesselRoot.rotation.x = sunk ? 0 : Math.cos(elapsed * 1.5) * 0.02;
+    waterTop.position.y = 0.59 + Math.sin(elapsed * 2.0) * 0.015;
+  });
+
+  function setHullBtn(id) {
+    ["btnBall", "btnSmall", "btnLarge"].forEach(function (k) {
+      document.getElementById(k).classList.toggle("active", k === id);
+    });
+  }
+  document.getElementById("btnBall").onclick = function () {
+    hullType = "ball"; setHullBtn("btnBall"); updatePhysics();
+    infoTitle.textContent = "🪨 实心橡皮泥球（直接沉底）";
+    infoTag.textContent = "浮力 < 重力";
+    infoBody.textContent = "橡皮泥的密度比水大，揉成实心球时体积小、排开的水量极少，向上的浮力（1.2N）小于重力（2.0N），所以直接沉到水底！";
+  };
+  document.getElementById("btnSmall").onclick = function () {
+    hullType = "small"; setHullBtn("btnSmall"); updatePhysics();
+    infoTitle.textContent = "🛶 挖空橡皮泥小船（浮起来了！）";
+    infoTag.textContent = "浮力 = 重力";
+    infoBody.textContent = "同样重量的橡皮泥，挖空做成船形后体积变大、排开水量增加，浮力等于重力，不仅能稳稳浮在水面，还能载重最多 5 箱货物！";
+  };
+  document.getElementById("btnLarge").onclick = function () {
+    hullType = "large"; setHullBtn("btnLarge"); updatePhysics();
+    infoTitle.textContent = "🚢 宽底大货船（超强载重）";
+    infoTag.textContent = "增大排开水量";
+    infoBody.textContent = "船体越宽大、船舷越高，最大排开水量就越大，能提供的最大浮力也越大，可以稳稳装载 10 箱重物而不沉没！";
+  };
+
+  document.getElementById("rngCargo").oninput = function () {
+    cargoCount = parseInt(this.value, 10);
+    valCargo.textContent = cargoCount + " 箱";
+    updatePhysics();
+  };
+  document.getElementById("btnArrows").onclick = function () {
+    showArrows = !showArrows;
+    this.textContent = showArrows ? "↕️ 浮力箭头: 开" : "↕️ 浮力箭头: 关";
+    this.classList.toggle("active", showArrows);
+    arrowGroup.visible = showArrows;
+  };
+  document.getElementById("btnReset").onclick = function () {
+    lab.flyTo([4.2, 3.6, 7.8], [0.4, 0.2, 0]);
+  };
+  document.querySelectorAll("[data-pick]").forEach(function (btn) {
+    btn.onclick = function () { lab.selectById(btn.dataset.pick); };
+  });
+
+  updatePhysics();
+})();
+</script>
 </body>
 </html>
