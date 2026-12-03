@@ -1931,6 +1931,44 @@
       });
     }
 
+    // Build book metadata map for the 12-book cover shelf
+    var bookMeta = books.map(function (b, i) {
+      var uList = allUnits.filter(function (u) { return u.book === b; });
+      var volDir = (uList[0] && uList[0].vol_dir) || (String(i + 1).padStart(2, "0") + "_" + b);
+      return {
+        book: b,
+        volDir: volDir,
+        coverUrl: "covers/" + encodeURIComponent(volDir) + ".webp",
+        unitsCount: uList.length
+      };
+    });
+
+    function splitMathPages(rawText, unitTitle) {
+      if (!rawText) return [];
+      var chunks = String(rawText).split(/(?=###\s*\[第\s*\d+\s*页\])/);
+      var pages = [];
+      chunks.forEach(function (ch) {
+        var m = ch.match(/###\s*\[第\s*(\d+)\s*页\]/);
+        if (!m) return;
+        var pno = parseInt(m[1], 10);
+        var label = "";
+        var lines = ch.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) {
+          return x && !/^(#|!|>|\*\(|---)/.test(x);
+        });
+        for (var i = 0; i < Math.min(lines.length, 5); i++) {
+          var ln = lines[i];
+          if (ln === unitTitle) continue;
+          if (/^[一二三四五六七八九十\d\s…\.·=+\-×÷()（）a-zA-Z]+$/.test(ln)) continue;
+          if (/[\u4e00-\u9fa5]/.test(ln) && ln.length <= 16 && !/[？?。！!]|KaTeX/.test(ln)) {
+            label = ln;
+            break;
+          }
+        }
+        pages.push({ pageNo: pno, label: label, md: ch });
+      });
+      return pages;
+    }
+
     var loc = typeof window !== "undefined" && window.location ? window.location : { hash: "" };
     var hist = typeof window !== "undefined" && window.history ? window.history : null;
     var hashBook = "", hashUnit = -1;
@@ -1940,14 +1978,18 @@
       hashUnit = parseInt(m[2], 10) || 0;
     }
 
+    var isAllPage = (kind === "all");
+    var initialMode = (isAllPage && !hashBook) ? "shelf" : "unit";
+
     var state = {
       book: hashBook || getStorage("ma_unit_book", books[0] || "一年级上册"),
       domain: kind === "all" ? "all" : kind,
       unitIdx: hashUnit >= 0 ? hashUnit : 0,
-      mode: "unit",
-      showToc: false,
-      showAllLabs: false,
-      q: ""
+      pageIdx: 0,
+      pageMode: "page",
+      mode: initialMode,
+      tab: "textbook",
+      showAllLabs: false
     };
 
     if (books.indexOf(state.book) < 0 && books.length) {
@@ -1962,23 +2004,153 @@
     labWrap.id = "maLabWrap";
     insertBeforeNode(app, labWrap, box);
 
-    function getBookUnits() {
+    function getBookUnits(bookName) {
+      var b = bookName || state.book;
       return allUnits.filter(function (u) {
         if (kind !== "all" && u.domain !== kind) return false;
         if (state.domain !== "all" && u.domain !== state.domain) return false;
-        if (state.book !== "all" && u.book !== state.book) return false;
+        if (b !== "all" && u.book !== b) return false;
         return true;
       });
     }
 
     function syncHash() {
       try {
-        var newHash = "#" + encodeURIComponent(state.book) + "&unit=" + state.unitIdx;
+        var newHash = state.mode === "shelf"
+          ? ""
+          : "#" + encodeURIComponent(state.book) + "&unit=" + state.unitIdx;
         if (loc.hash !== newHash) {
-          if (hist && hist.replaceState) hist.replaceState(null, "", newHash);
-          else if (loc.replace) loc.replace(newHash);
+          if (hist && hist.replaceState) {
+            hist.replaceState(null, "", newHash || (window.location.pathname + window.location.search));
+          } else if (newHash && loc.replace) {
+            loc.replace(newHash);
+          }
         }
       } catch (e) {}
+    }
+
+    function renderUnitTabs(u, matchedLabs) {
+      var unitProblems = (D.problems || []).filter(function (p) {
+        return p.book === u.book && (has(p.unit, u.title) || has(u.title, p.unit));
+      });
+      var hasKnowledge = (u.points && u.points.length) || u.kb || (u.formulas && u.formulas.length);
+      var hasPractice = (u.examples && u.examples.length) || unitProblems.length > 0;
+      var hasLabs = matchedLabs.length > 0;
+
+      if (state.tab === "labs" && !hasLabs) state.tab = "textbook";
+      if (state.tab === "knowledge" && !hasKnowledge) state.tab = "textbook";
+      if (state.tab === "practice" && !hasPractice) state.tab = "textbook";
+
+      var tabsHtml = '<div class="math-unit-tabs">' +
+        '<button type="button" class="math-tab-btn' + (state.tab === "textbook" ? " active" : "") + '" data-tab="textbook">📖 电子课本</button>';
+      if (hasLabs) {
+        tabsHtml += '<button type="button" class="math-tab-btn' + (state.tab === "labs" ? " active" : "") + '" data-tab="labs">🎬 互动动画 (' + matchedLabs.length + ')</button>';
+      }
+      if (hasKnowledge) {
+        tabsHtml += '<button type="button" class="math-tab-btn' + (state.tab === "knowledge" ? " active" : "") + '" data-tab="knowledge">💡 考点与公式</button>';
+      }
+      if (hasPractice) {
+        var pCount = (u.examples ? u.examples.length : 0) + unitProblems.length;
+        tabsHtml += '<button type="button" class="math-tab-btn' + (state.tab === "practice" ? " active" : "") + '" data-tab="practice">📝 例题与刷题 (' + pCount + ')</button>';
+      }
+      tabsHtml += '</div>';
+
+      var bodyHtml = "";
+      if (state.tab === "textbook") {
+        if (u.raw_text) {
+          var pages = splitMathPages(u.raw_text, u.title);
+          if (pages.length > 1) {
+            if (state.pageIdx >= pages.length) state.pageIdx = pages.length - 1;
+            if (state.pageIdx < 0) state.pageIdx = 0;
+
+            var pagerHtml = '<div class="math-pager-bar">' +
+              '<div class="math-pager-left">' +
+              '<button type="button" class="math-pager-btn" id="maPagePrev"' + (state.pageMode === "all" || state.pageIdx <= 0 ? ' disabled' : '') + '>‹ 上一页</button>' +
+              '<select class="math-pager-sel" id="maPageSel" title="选择本单元课本页">';
+            pages.forEach(function (pg, idx) {
+              var lbl = '第 ' + pg.pageNo + ' 页' + (pg.label ? ' · ' + pg.label : '');
+              pagerHtml += '<option value="' + idx + '"' + (idx === state.pageIdx ? ' selected' : '') + '>' + esc(lbl) + '</option>';
+            });
+            pagerHtml += '</select>' +
+              '<button type="button" class="math-pager-btn" id="maPageNext"' + (state.pageMode === "all" || state.pageIdx >= pages.length - 1 ? ' disabled' : '') + '>下一页 ›</button>' +
+              '<span class="math-pager-count">第 ' + (state.pageIdx + 1) + ' / ' + pages.length + ' 页</span>' +
+              '</div>' +
+              '<div class="math-pager-right">' +
+              '<button type="button" class="math-pager-btn' + (state.pageMode === "all" ? ' on' : '') + '" id="maPageModeBtn">' +
+              (state.pageMode === "all" ? '📖 切回逐页翻书' : '📑 展开本单元全部 ' + pages.length + ' 页') +
+              '</button></div></div>';
+
+            var mdToRender = state.pageMode === "all" ? u.raw_text : pages[state.pageIdx].md;
+            bodyHtml = pagerHtml +
+              '<div class="sci-textbook-body math-textbook-body" style="padding-top:4px;">' +
+              formatMathMd(mdToRender, u.vol_dir) + '</div>';
+
+            if (state.pageMode === "page") {
+              bodyHtml += '<div class="math-pager-bar" style="margin-top:16px;margin-bottom:0;">' +
+                '<button type="button" class="math-pager-btn" id="maPagePrev2"' + (state.pageIdx <= 0 ? ' disabled' : '') + '>‹ 上一页</button>' +
+                '<span class="math-pager-count">义务教育教科书 · 第 ' + pages[state.pageIdx].pageNo + ' 页（' + (state.pageIdx + 1) + ' / ' + pages.length + '）</span>' +
+                '<button type="button" class="math-pager-btn" id="maPageNext2"' + (state.pageIdx >= pages.length - 1 ? ' disabled' : '') + '>下一页 ›</button>' +
+                '</div>';
+            }
+          } else {
+            bodyHtml = '<div class="sci-textbook-body math-textbook-body">' + formatMathMd(u.raw_text, u.vol_dir) + '</div>';
+          }
+        } else if (u.sections && u.sections.length) {
+          bodyHtml = '<div class="full">' + u.sections.map(function (s) {
+            return '<p class="sect">' + esc(s.kind) + '</p>' + s.body.map(function (p) {
+              return '<p class="para">' + esc(p) + '</p>';
+            }).join("");
+          }).join("") + '</div>';
+        } else {
+          bodyHtml = '<div class="empty">本单元暂无课本原文</div>';
+        }
+      } else if (state.tab === "labs") {
+        bodyHtml = '<div class="unit-lab-matched" style="margin:0;border:none;padding:0;background:transparent;">';
+        matchedLabs.forEach(function (ml) { bodyHtml += ml.html; });
+        bodyHtml += '</div>';
+      } else if (state.tab === "knowledge") {
+        if (u.points && u.points.length) {
+          bodyHtml += '<div class="math-extra-section" style="margin-top:0;padding-top:0;border-top:none;">' +
+            '<p class="sect-label">💡 课标核心知识点与思维引导（' + u.points.length + ' 条）</p>' +
+            pts(u.points) + '</div>';
+        }
+        if (u.kb) {
+          bodyHtml += '<div class="math-extra-section"><p class="sect-label">🧠 结构化考点深析与易错辨析</p>' +
+            '<div class="chips">' + M_EXTRA.map(function (e) {
+              return kbHas(u.kb, e[0])
+                ? '<span class="chip' + (ON[e[0]] ? " on" : "") + '" data-ex="' + e[0] + '">' + e[1] + '</span>' : "";
+            }).join("") + '</div>' +
+            M_EXTRA.map(function (e) {
+              return kbHas(u.kb, e[0])
+                ? '<div class="kb' + (ON[e[0]] ? " show" : "") + '" data-kb="' + e[0] + '">' + mBody(u.kb, e[0]) + '</div>' : "";
+            }).join("") + '</div>';
+        }
+        if (u.formulas && u.formulas.length) {
+          bodyHtml += '<div class="math-extra-section"><p class="sect-label">🧮 核心公式与算式速查（' + u.formulas.length + ' 条）</p>' +
+            '<div class="fboxes">' + u.formulas.map(function (f) {
+              return '<span class="fbox"><span class="tex">' + tex(f.latex) + '</span>' +
+                '<span class="tag">' + esc(f.name || f.kind || "") + '</span></span>';
+            }).join("") + '</div></div>';
+        }
+      } else if (state.tab === "practice") {
+        if (u.examples && u.examples.length) {
+          bodyHtml += '<div class="math-extra-section" style="margin-top:0;padding-top:0;border-top:none;">' +
+            '<p class="sect-label">🎯 典型例题精讲与解题步骤（' + u.examples.length + ' 道）</p>' +
+            examplesBlock(u.examples) + '</div>';
+        }
+        if (unitProblems.length > 0) {
+          bodyHtml += '<div class="math-extra-section"><details class="math-drill-details" open>' +
+            '<summary>📝 单元课后巩固与自我检测（' + unitProblems.length + ' 道）</summary>' +
+            '<div class="prob-list">' + unitProblems.slice(0, 15).map(function (p) {
+              return '<div class="prob-card"><div class="prob-stem"><b>题 ' + esc(p.name || "") + '：</b>' + esc(p.stem) + '</div>' +
+                (p.steps && p.steps.length ? '<div class="prob-steps">' + p.steps.map(function (st) { return '<div>• ' + esc(st.text) + '</div>'; }).join("") + '</div>' : "") +
+                '<div class="prob-ans"><b>参考答案：</b>' + esc(p.answer) + '</div></div>';
+            }).join("") + (unitProblems.length > 15 ? '<div class="prob-more"><a href="problem.html#' + encodeURIComponent(u.title) + '">查看全部 ' + unitProblems.length + ' 道习题 &gt;</a></div>' : "") +
+            '</div></details></div>';
+        }
+      }
+
+      return tabsHtml + '<div class="math-tab-pane">' + bodyHtml + '</div>';
     }
 
     function render() {
@@ -1990,7 +2162,6 @@
         state.book = books[0];
         bookUnits = getBookUnits();
       }
-
       if (state.unitIdx >= bookUnits.length) {
         state.unitIdx = Math.max(0, bookUnits.length - 1);
       }
@@ -2000,32 +2171,21 @@
 
       var curUnit = bookUnits.length ? bookUnits[state.unitIdx] : null;
 
-      var searchMatches = [];
-      if (state.q) {
-        var ql = state.q.toLowerCase();
-        allUnits.forEach(function (u, i) {
-          if (has(u.title, ql) || has(u.points.join(" "), ql)) {
-            searchMatches.push({ book: u.book, unitIdx: i, title: u.title, unit: u });
-          }
-        });
+      // Clean top selection bar
+      var navHtml = '<div class="lnav-row">';
+
+      if (isAllPage && state.mode !== "shelf") {
+        navHtml += '<div class="lnav-group">' +
+          '<button type="button" class="lnav-btn math-back-shelf-btn" id="maBackShelf">📚 12册书架</button>' +
+          '</div>';
       }
 
-      var navHtml = '<div class="lnav-row">' +
-        '<div class="lnav-group"><span class="lnav-label">📚 册次</span>' +
+      navHtml += '<div class="lnav-group"><span class="lnav-label">📚 册次</span>' +
         '<select class="lnav-sel" id="maBookSel">';
       books.forEach(function (b) {
         navHtml += '<option value="' + esc(b) + '"' + (b === state.book ? ' selected' : '') + '>' + esc(b) + '</option>';
       });
       navHtml += '</select></div>';
-
-      if (kind === "all" && D.domains && D.domains.length) {
-        navHtml += '<div class="lnav-group"><span class="lnav-label">📐 领域</span>' +
-          '<select class="lnav-sel" id="maDomainSel"><option value="all">全部领域</option>';
-        D.domains.forEach(function (d) {
-          navHtml += '<option value="' + esc(d.key) + '"' + (d.key === state.domain ? ' selected' : '') + '>' + esc(d.name) + '</option>';
-        });
-        navHtml += '</select></div>';
-      }
 
       navHtml += '<div class="lnav-group"><span class="lnav-label">💡 单元</span>' +
         '<select class="lnav-sel" id="maUnitSel">';
@@ -2036,44 +2196,23 @@
       });
       navHtml += '</select></div>';
 
-      navHtml += '<div class="lnav-group">' +
-        '<button class="lnav-btn prev" id="maPrevBtn"' + (state.unitIdx <= 0 ? ' disabled' : '') + '>《 上一单元</button>' +
-        '<button class="lnav-btn next" id="maNextBtn"' + (state.unitIdx >= bookUnits.length - 1 ? ' disabled' : '') + '>下一单元 》</button>' +
-        '<button class="lnav-btn toc-toggle' + (state.showToc ? ' on' : '') + '" id="maTocToggle">📋 目录</button>' +
-        '<button class="lnav-btn' + (state.showAllLabs ? ' on' : '') + '" id="maLabsToggle">🎬 讲解动画库 (30个)</button>' +
-        '<button class="lnav-btn mode-toggle' + (state.mode === 'unit' ? ' on' : '') + '" id="maModeToggle">' +
-        (state.mode === 'unit' ? '📐 单单元精学' : '📑 全册列表') + '</button>' +
-        '</div>' +
-        '</div>';
+      if (state.mode !== "shelf") {
+        navHtml += '<div class="lnav-group">' +
+          '<button type="button" class="lnav-btn prev" id="maPrevBtn"' + (state.unitIdx <= 0 ? ' disabled' : '') + '>‹ 上一单元</button>' +
+          '<button type="button" class="lnav-btn next" id="maNextBtn"' + (state.unitIdx >= bookUnits.length - 1 ? ' disabled' : '') + '>下一单元 ›</button>' +
+          '<button type="button" class="lnav-btn' + (state.showAllLabs ? ' on' : '') + '" id="maLabsToggle">🎬 动画库(30)</button>' +
+          '</div>';
+      }
 
-      navHtml += '<div class="lnav-search-row">' +
-        '<input class="lnav-search" id="maSearchInput" placeholder="🔍 搜索知识点、公式、单元..." value="' + esc(state.q) + '">' +
-        (state.q ? '<button class="lnav-btn" id="maSearchClear">清空</button>' : '') +
-        (searchMatches.length ? '<div class="lnav-hits"><span>找到 ' + searchMatches.length + ' 个单元：</span>' +
-          searchMatches.slice(0, 8).map(function (m) {
-            return '<span class="lnav-hit-chip" data-book="' + esc(m.book) + '" data-title="' + esc(m.title) + '">' +
-              esc(m.book) + ' · ' + esc(m.title) + '</span>';
-          }).join('') + (searchMatches.length > 8 ? '<span>...</span>' : '') + '</div>' : (state.q ? '<div class="lnav-hits">未找到匹配的单元</div>' : '')) +
-        '</div>';
-
-      navHtml += '<div class="lnav-toc-panel' + (state.showToc ? ' show' : '') + '" id="maTocPanel">';
-      navHtml += '<div class="lnav-toc-items">';
-      bookUnits.forEach(function (u, idx) {
-        var isAct = idx === state.unitIdx;
-        navHtml += '<a class="lnav-toc-item' + (isAct ? ' active' : '') + '" data-idx="' + idx + '">' +
-          (u.unit_no ? '第' + esc(u.unit_no) + '单元 · ' : '') + esc(u.title) +
-          '</a>';
-      });
-      navHtml += '</div></div>';
-
+      navHtml += '</div>';
       navWrap.innerHTML = navHtml;
 
-      // 渲染动画库展开抽屉
+      // Optional 30-lab drawer
       if (state.showAllLabs) {
         var dh = '<div class="all-labs-drawer" id="maAllLabsDrawer">' +
           '<div class="drawer-card-header">' +
           '<span>🎬 数学交互讲解动画库与工具箱（共 30 个动画与探究工具）</span>' +
-          '<button class="lnav-btn" id="maCloseLabs">收起 ✕</button>' +
+          '<button type="button" class="lnav-btn" id="maCloseLabs">收起 ✕</button>' +
           '</div>';
         dh += mathLab(kind);
         dh += practiceLab();
@@ -2089,69 +2228,59 @@
         labWrap.innerHTML = "";
       }
 
-      if (state.mode === "unit" && curUnit) {
+      // Main Body: 12-Book Cover Shelf OR Clean Single-Unit/Page Reader
+      if (state.mode === "shelf") {
+        var sh = '<div class="math-shelf-grid">';
+        bookMeta.forEach(function (bm) {
+          sh += '<div class="math-book-card" data-book="' + esc(bm.book) + '">' +
+            '<div class="math-book-cover-wrap">' +
+            '<img src="' + bm.coverUrl + '" alt="小学数学' + esc(bm.book) + '封面" loading="lazy">' +
+            '</div>' +
+            '<button type="button" class="math-book-read-btn">在线阅读</button>' +
+            '</div>';
+        });
+        sh += '</div>';
+        box.innerHTML = sh;
+      } else if (curUnit) {
         var u = curUnit;
         var prevUnit = state.unitIdx > 0 ? bookUnits[state.unitIdx - 1] : null;
         var nextUnit = state.unitIdx < bookUnits.length - 1 ? bookUnits[state.unitIdx + 1] : null;
         var dom = (D.domains || []).find(function (d) { return d.key === u.domain; }) || {};
+        var matched = getMatchedMathLabs(u);
 
-        var h = "";
-        h += '<div class="unit-banner">' +
+        var h = '<div class="unit-banner">' +
           '<div class="unit-banner-top">' +
           '<div class="unit-banner-title">' + esc(u.book) + ' · ' +
           (u.unit_no ? '第' + esc(u.unit_no) + '单元 · ' : '') + esc(u.title) + '</div>' +
           '<div class="unit-banner-tags">' +
-          '<span class="tag d' + Math.max(0, (D.domains || []).findIndex(function (d) { return d.key === u.domain; })) + '">' + esc(dom.name || '') + '</span>' +
+          '<span class="tag d' + Math.max(0, (D.domains || []).findIndex(function (d) { return d.key === u.domain; })) + '">' + esc(dom.name || "") + '</span>' +
           (u.page_from ? '<span class="where">P' + esc(u.page_from) + (u.page_to ? '-' + esc(u.page_to) : '') + '</span>' : '') +
           '<span class="tag">第 ' + (state.unitIdx + 1) + ' / ' + bookUnits.length + ' 单元</span>' +
           '</div></div></div>';
 
-        // 插入本单元配套讲解动画
-        var matched = getMatchedMathLabs(u);
-        if (matched.length > 0) {
-          h += '<div class="unit-lab-matched">' +
-            '<div class="unit-lab-title">' +
-            '<span>🎬 本单元配套讲解动画（' + matched.length + ' 个互动探究实验）</span>' +
-            '<span class="unit-lab-badge">课本配套动态演示</span>' +
-            '</div>';
-          matched.forEach(function (ml) {
-            h += ml.html;
-          });
-          h += '</div>';
-        }
-
         h += '<div class="lesson-card">';
-        h += mathUnit(u, state.unitIdx);
+        h += renderUnitTabs(u, matched);
         h += '</div>';
 
         h += '<div class="lesson-footer-nav">' +
-          '<button class="lesson-footer-btn" id="maFootPrev"' + (!prevUnit ? ' disabled' : '') + '>' +
+          '<button type="button" class="lesson-footer-btn" id="maFootPrev"' + (!prevUnit ? ' disabled' : '') + '>' +
           (prevUnit ? '《 上一单元：' + esc(prevUnit.title) : '已是本册第一单元') + '</button>' +
-          '<button class="lnav-btn" id="maFootToc">📋 本册单元目录</button>' +
-          '<button class="lesson-footer-btn" id="maFootNext"' + (!nextUnit ? ' disabled' : '') + '>' +
+          (isAllPage ? '<button type="button" class="lnav-btn math-back-shelf-btn" id="maFootShelf">📚 返回12册书架</button>' : '') +
+          '<button type="button" class="lesson-footer-btn" id="maFootNext"' + (!nextUnit ? ' disabled' : '') + '>' +
           (nextUnit ? '下一单元：' + esc(nextUnit.title) + ' 》' : '已是本册最后一单元') + '</button>' +
           '</div>';
 
         box.innerHTML = h;
 
-        // 绑定配套动画交互事件
-        matched.forEach(function (ml) {
-          if (ml.bind) {
-            try { ml.bind(); } catch (err) {}
-          }
-        });
+        if (state.tab === "labs") {
+          matched.forEach(function (ml) {
+            if (ml.bind) {
+              try { ml.bind(); } catch (err) {}
+            }
+          });
+        }
       } else {
-        var h = '<div class="single-mode-hint">' +
-          '<span>当前为全册列表模式，共 ' + bookUnits.length + ' 个单元。点任意单元「📐 单单元精学」可回到单单元页面。</span>' +
-          '<button class="lnav-btn primary" id="maBackToSingle">返回单单元精学模式</button>' +
-          '</div>';
-        h += unitToc(bookUnits) + (byGroup(bookUnits, { book: state.book, tab: state.domain }, function (u) {
-          var d = (D.domains || []).find(function (x) { return x.key === u.domain; });
-          return d ? d.name : "";
-        }, function (u) {
-          return mathUnit(u, bookUnits.indexOf(u));
-        }) || '<div class="empty">没有匹配的单元</div>');
-        box.innerHTML = h;
+        box.innerHTML = '<div class="empty">没有匹配的单元</div>';
       }
     }
 
@@ -2159,64 +2288,46 @@
       if (e.target.id === "maBookSel") {
         state.book = e.target.value;
         state.unitIdx = 0;
+        state.pageIdx = 0;
+        state.mode = "unit";
+        state.tab = "textbook";
         render();
-      } else if (e.target.id === "maDomainSel") {
-        state.domain = e.target.value;
-        state.unitIdx = 0;
-        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (e.target.id === "maUnitSel") {
         state.unitIdx = parseInt(e.target.value, 10) || 0;
+        state.pageIdx = 0;
+        state.mode = "unit";
+        state.tab = "textbook";
         render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     });
 
     navWrap.addEventListener("click", function (e) {
-      var prev = e.target.closest("#maPrevBtn");
-      var next = e.target.closest("#maNextBtn");
-      var toc = e.target.closest("#maTocToggle");
-      var labsToggle = e.target.closest("#maLabsToggle");
-      var mode = e.target.closest("#maModeToggle");
-      var clr = e.target.closest("#maSearchClear");
-      var hitChip = e.target.closest(".lnav-hit-chip");
-      var tocItem = e.target.closest(".lnav-toc-item");
-
-      if (prev) {
+      if (e.target.closest("#maBackShelf")) {
+        state.mode = "shelf";
+        state.showAllLabs = false;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (e.target.closest("#maPrevBtn")) {
         if (state.unitIdx > 0) {
           state.unitIdx--;
+          state.pageIdx = 0;
+          state.tab = "textbook";
           render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }
-      } else if (next) {
+      } else if (e.target.closest("#maNextBtn")) {
         var bu = getBookUnits();
         if (state.unitIdx < bu.length - 1) {
           state.unitIdx++;
+          state.pageIdx = 0;
+          state.tab = "textbook";
           render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }
-      } else if (toc) {
-        state.showToc = !state.showToc;
-        var p = document.getElementById("maTocPanel");
-        if (p) p.classList.toggle("show", state.showToc);
-        toc.classList.toggle("on", state.showToc);
-      } else if (labsToggle) {
+      } else if (e.target.closest("#maLabsToggle")) {
         state.showAllLabs = !state.showAllLabs;
-        render();
-      } else if (mode) {
-        state.mode = state.mode === "unit" ? "all" : "unit";
-        render();
-      } else if (clr) {
-        state.q = "";
-        render();
-      } else if (hitChip) {
-        var b = hitChip.dataset.book;
-        var tit = hitChip.dataset.title;
-        state.book = b;
-        var bu = getBookUnits();
-        var hitIdx = bu.findIndex(function (u) { return u.title === tit; });
-        state.unitIdx = hitIdx >= 0 ? hitIdx : 0;
-        state.mode = "unit";
-        render();
-      } else if (tocItem) {
-        state.unitIdx = parseInt(tocItem.dataset.idx, 10) || 0;
-        state.showToc = false;
         render();
       }
     });
@@ -2228,40 +2339,90 @@
       }
     });
 
-    box.addEventListener("click", function (e) {
-      var footPrev = e.target.closest("#maFootPrev");
-      var footNext = e.target.closest("#maFootNext");
-      var footToc = e.target.closest("#maFootToc");
-      var backSingle = e.target.closest("#maBackToSingle");
-      var switchBtn = e.target.closest(".list-mode-switch-btn");
+    box.addEventListener("change", function (e) {
+      if (e.target.id === "maPageSel") {
+        state.pageIdx = parseInt(e.target.value, 10) || 0;
+        state.pageMode = "page";
+        render();
+      }
+    });
 
-      if (footPrev) {
-        if (state.unitIdx > 0) {
-          state.unitIdx--;
+    box.addEventListener("click", function (e) {
+      // Book cover card click -> open book Unit 1
+      var card = e.target.closest(".math-book-card");
+      if (card && card.dataset.book) {
+        state.book = card.dataset.book;
+        state.unitIdx = 0;
+        state.pageIdx = 0;
+        state.mode = "unit";
+        state.tab = "textbook";
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      // Page-by-page navigation inside textbook tab
+      if (e.target.closest("#maPagePrev") || e.target.closest("#maPagePrev2")) {
+        if (state.pageIdx > 0) {
+          state.pageIdx--;
           render();
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
-      } else if (footNext) {
+        return;
+      }
+      if (e.target.closest("#maPageNext") || e.target.closest("#maPageNext2")) {
+        state.pageIdx++;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      if (e.target.closest("#maPageModeBtn")) {
+        state.pageMode = state.pageMode === "all" ? "page" : "all";
+        render();
+        return;
+      }
+
+      // Tab switch inside unit card
+      var tabBtn = e.target.closest(".math-tab-btn");
+      if (tabBtn && tabBtn.dataset.tab) {
+        state.tab = tabBtn.dataset.tab;
+        render();
+        return;
+      }
+
+      // KB chip toggle
+      var chip = e.target.closest(".chip");
+      if (chip && chip.dataset.ex) {
+        var k = chip.dataset.ex;
+        ON[k] = !ON[k];
+        chip.classList.toggle("on", !!ON[k]);
+        [].forEach.call(box.querySelectorAll('.kb[data-kb="' + k + '"]'),
+          function (d) { d.classList.toggle("show", !!ON[k]); });
+        try { localStorage.setItem("cnExtra", JSON.stringify(ON)); } catch (err) {}
+        return;
+      }
+
+      // Footer navigation
+      if (e.target.closest("#maFootPrev")) {
+        if (state.unitIdx > 0) {
+          state.unitIdx--;
+          state.pageIdx = 0;
+          state.tab = "textbook";
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      } else if (e.target.closest("#maFootNext")) {
         var bu = getBookUnits();
         if (state.unitIdx < bu.length - 1) {
           state.unitIdx++;
+          state.pageIdx = 0;
+          state.tab = "textbook";
           render();
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
-      } else if (footToc) {
-        state.showToc = true;
-        var p = document.getElementById("maTocPanel");
-        if (p) p.classList.add("show");
-        var t = document.getElementById("maTocToggle");
-        if (t) t.classList.add("on");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else if (backSingle) {
-        state.mode = "unit";
-        render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else if (switchBtn) {
-        state.unitIdx = parseInt(switchBtn.dataset.mid, 10) || 0;
-        state.mode = "unit";
+      } else if (e.target.closest("#maFootShelf")) {
+        state.mode = "shelf";
+        state.showAllLabs = false;
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -2269,7 +2430,6 @@
 
     render();
   }
-
   /* 全局键盘翻页支持（左箭头/右箭头） */
   document.addEventListener("keydown", function (e) {
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
