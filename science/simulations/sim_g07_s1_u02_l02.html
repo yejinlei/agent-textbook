@@ -1,251 +1,366 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>【认识呼吸器官】真实验微仿真 - 四年级科学</title>
-    <style>
-        :root {
-            --bg: #0f172a;
-            --panel: #1e293b;
-            --accent: #38bdf8;
-            --green: #10b981;
-            --amber: #f59e0b;
-            --rose: #f43f5e;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --border: rgba(255, 255, 255, 0.1);
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-            padding: 16px;
-        }
-        header {
-            width: 100%;
-            max-width: 980px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 14px 20px;
-            background: var(--panel);
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            margin-bottom: 16px;
-        }
-        header h2 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
-        header p { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
-        .badge { background: rgba(16, 185, 129, 0.15); color: var(--green); padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; }
-        .back-link { color: var(--accent); text-decoration: none; font-size: 0.88rem; }
-        .layout {
-            width: 100%;
-            max-width: 980px;
-            display: grid;
-            grid-template-columns: 1fr 320px;
-            gap: 16px;
-        }
-        .canvas-box {
-            background: var(--panel);
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        canvas {
-            background: #020617;
-            border-radius: 8px;
-            border: 1px solid #334155;
-            width: 100%;
-            max-width: 620px;
-            height: 420px;
-            touch-action: none;
-        }
-        .controls {
-            background: var(--panel);
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            padding: 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-        .inquiry {
-            background: rgba(16, 185, 129, 0.08);
-            border-left: 3px solid var(--green);
-            padding: 10px 12px;
-            border-radius: 0 6px 6px 0;
-            font-size: 0.82rem;
-            color: #cbd5e1;
-            line-height: 1.5;
-        }
-        .c-group { display: flex; flex-direction: column; gap: 6px; }
-        .c-group label { font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; }
-        .c-group input[type=range] { accent-color: var(--green); cursor: pointer; }
-        .btn {
-            background: var(--green);
-            color: #0f172a;
-            border: none;
-            padding: 10px 14px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.88rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-align: center;
-        }
-        .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
-        .btn-sec { background: #334155; color: #f8fafc; }
-        .telemetry {
-            background: #090d16;
-            border-radius: 8px;
-            padding: 12px;
-            border: 1px solid #334155;
-            font-family: ui-monospace, monospace;
-            font-size: 0.82rem;
-            color: var(--green);
-            line-height: 1.6;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 人体呼吸器官解剖与拆解实验室 · 小学科学</title>
+<link rel="stylesheet" href="lib/lab3d.css">
 </head>
 <body>
-    <header>
-        <div>
-            <h2>🔬 认识呼吸器官 <span class="badge">四年级上册 · 呼吸与消化</span></h2>
-            <p>教科版科学原书人体生理真实验 · 拒绝伪仿真</p>
-        </div>
-        <a href="g1s1_reaction_time.html" class="master-lab-btn" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; font-weight: 700; font-size: 0.8rem; padding: 6px 14px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 0 14px rgba(245, 158, 11, 0.4); margin-left: 10px;" title="进入全景开放式大师级科学综合实验室">🏆 进入大师级实验室 · 呼吸消化与生理动力学实验室 →</a>
-        <a href="index.html" class="back-link">← 返回实验大厅</a>
-    </header>
-    <div class="layout">
-        <div class="canvas-box">
-            <canvas id="simCanvas" width="620" height="420"></canvas>
-            <div style="width: 100%; display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.78rem; color: var(--muted);">
-                <span>💡 人体生理器官动态解剖交互</span>
-                <span>🎧 Web Audio 拟真呼吸/心跳/水泡声效</span>
-            </div>
-        </div>
-        <div class="controls">
-            <div class="inquiry"><strong>🎯 探究任务</strong>：玻璃钟罩+气球肺+橡胶膜膈肌物理模型：向下拉动底部膈肌，观察胸腔容积变大、气压降低，两个气球肺瞬间膨胀吸气！</div>
-            
-        <div class="c-group">
-            <label><span>膈肌下拉幅度 (模拟吸气)</span><span id="diaphragmDisp">0</span></label>
-            <input type="range" id="diaphragmSlider" min="0" max="60" value="0">
-        </div>
-        <div class="telemetry" id="telem">
-            [膈肌状态] 舒张拱起 (呼气初态)<br>
-            [胸腔容积] 缩小，内部气压等于外界气压<br>
-            [气球肺] 瘪缩状态
-        </div>
-    
-        </div>
+<div id="canvas-wrap"></div>
+
+<div class="hud-top">
+  <div class="hud-title-card">
+    <h1><span class="hud-badge-3d">3D 解剖</span> 人体呼吸器官交互拆解实验室</h1>
+    <div class="hud-sub">教科版小学科学 · 四年级上册《呼吸与消化》第2课</div>
+  </div>
+  <a class="hud-switch-2d" href="sim_g07_s1_u02_l02_2d.html" title="对比查看原 2D 版本">🔄 对比 2D 原版</a>
+</div>
+
+<aside class="hud-panel">
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🧩 3D 爆炸拆解（Anatomy）</span></div>
+    <div class="hud-btn-grid" style="margin-bottom:10px;">
+      <button type="button" class="hud-btn emerald" id="btnExplode">💥 一键拆解</button>
+      <button type="button" class="hud-btn" id="btnReset">🧲 复位合拢</button>
     </div>
-    <script>
-        const canvas = document.getElementById('simCanvas');
-        const ctx = canvas.getContext('2d');
-        let audioCtx = null;
-        function playTone(freq=440, type='sine', dur=0.15, vol=0.08) {
-            try {
-                if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                if(audioCtx.state === 'suspended') audioCtx.resume();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-                osc.start(); osc.stop(audioCtx.currentTime + dur);
-            } catch(e){}
-        }
-        function playBreath(isInhale=true) {
-            try {
-                if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                if(audioCtx.state === 'suspended') audioCtx.resume();
-                const dur = 0.6;
-                const bufferSize = audioCtx.sampleRate * dur;
-                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
-                const noise = audioCtx.createBufferSource();
-                noise.buffer = buffer;
-                const filter = audioCtx.createBiquadFilter();
-                filter.type = 'lowpass';
-                filter.frequency.setValueAtTime(isInhale ? 400 : 250, audioCtx.currentTime);
-                const gain = audioCtx.createGain();
-                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-                noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-                noise.start();
-            } catch(e){}
-        }
-        function playHeartbeat() {
-            playTone(80, 'sine', 0.12, 0.15);
-            setTimeout(() => playTone(65, 'sine', 0.12, 0.12), 160);
-        }
-        
-        const slider = document.getElementById('diaphragmSlider');
-        const disp = document.getElementById('diaphragmDisp');
-        const telem = document.getElementById('telem');
-        slider.addEventListener('input', () => {
-            const v = parseFloat(slider.value);
-            disp.textContent = v;
-            if(v > 30) playBreath(true);
-            const lungVol = (100 + v * 2.5).toFixed(0);
-            telem.innerHTML = `[膈肌状态] ${v>20 ? '收缩下降 (主动吸气中)' : '舒张上升 (呼气中)'}<br>[胸腔气压] ${v>20 ? '负压产生 (-15 hPa)' : '恢复常压'}<br>[气球肺容积] 膨胀至 ${lungVol} mL！外界空气主动压入肺部！`;
-        });
-        function render() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            const w = canvas.width, h = canvas.height;
-            const pull = parseFloat(slider.value);
+    <div class="hud-slider-row">
+      <div class="hud-slider-label"><span>拆解分离程度</span><span class="hud-slider-val" id="valExplode">0%</span></div>
+      <input type="range" class="hud-slider" id="rngExplode" min="0" max="100" value="0">
+    </div>
+  </div>
 
-            // Glass Bell Jar
-            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(w/2 - 80, 300); ctx.lineTo(w/2 - 80, 140);
-            ctx.quadraticCurveTo(w/2 - 80, 80, w/2, 80);
-            ctx.quadraticCurveTo(w/2 + 80, 80, w/2 + 80, 140);
-            ctx.lineTo(w/2 + 80, 300);
-            ctx.stroke();
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🫁 呼吸生理模拟</span></div>
+    <div class="hud-btn-grid" style="margin-bottom:10px;">
+      <button type="button" class="hud-btn active" id="btnCalm">😌 静息呼吸</button>
+      <button type="button" class="hud-btn" id="btnRun">🏃 运动呼吸</button>
+      <button type="button" class="hud-btn full" id="btnCage">🦴 透明胸廓: 显示</button>
+    </div>
+    <div class="hud-stat-grid">
+      <div class="hud-stat"><div class="hud-stat-k">当前动作</div><div class="hud-stat-v" id="stPhase" style="color:#38bdf8;">吸气中 ↓</div></div>
+      <div class="hud-stat"><div class="hud-stat-k">呼吸频率</div><div class="hud-stat-v" id="stRate">18 次/分</div></div>
+      <div class="hud-stat"><div class="hud-stat-k">膈肌状态</div><div class="hud-stat-v" id="stDiaph">向下收缩</div></div>
+      <div class="hud-stat"><div class="hud-stat-k">气体流向</div><div class="hud-stat-v" id="stGas">O₂ 吸入</div></div>
+    </div>
+  </div>
 
-            // Y-shaped glass tube (Trachea)
-            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.moveTo(w/2, 50); ctx.lineTo(w/2, 130); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(w/2, 130); ctx.lineTo(w/2 - 30, 160); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(w/2, 130); ctx.lineTo(w/2 + 30, 160); ctx.stroke();
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>👆 点选器官查看解析</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn" data-pick="nasal">👃 鼻腔咽喉</button>
+      <button type="button" class="hud-btn" data-pick="trachea">🎋 气管</button>
+      <button type="button" class="hud-btn" data-pick="bronchi">🌿 支气管</button>
+      <button type="button" class="hud-btn" data-pick="rightLung">🫁 右肺</button>
+      <button type="button" class="hud-btn" data-pick="leftLung">🫁 左肺</button>
+      <button type="button" class="hud-btn" data-pick="diaphragm">🛡️ 膈肌</button>
+    </div>
+  </div>
+</aside>
 
-            // Two Rubber Balloons (Lungs)
-            const balloonR = 18 + pull * 0.45;
-            ctx.fillStyle = '#f43f5e';
-            ctx.beginPath(); ctx.arc(w/2 - 30, 180 + pull*0.1, balloonR, 0, Math.PI*2); ctx.fill();
-            ctx.beginPath(); ctx.arc(w/2 + 30, 180 + pull*0.1, balloonR, 0, Math.PI*2); ctx.fill();
+<div class="hud-info" id="infoCard">
+  <div class="hud-info-head">
+    <span class="hud-info-title" id="infoTitle">🫁 人体呼吸系统 3D 模型</span>
+    <span class="hud-info-tag" id="infoTag">四年级上册</span>
+  </div>
+  <div class="hud-info-body" id="infoBody">
+    人体的呼吸器官由鼻腔、咽喉、气管、支气管和肺组成，底部由膈肌协助完成吸气与呼气。点击右侧「💥 一键拆解」可立体展开全部器官，点击任意器官查看课本功能说明！
+  </div>
+  <div class="hud-info-hint">🖱️ 拖拽 360° 旋转解剖模型 · 滚轮缩放 · 观察吸气时肺扩张、膈肌下压</div>
+</div>
 
-            // Rubber Diaphragm at bottom
-            ctx.fillStyle = '#f59e0b';
-            ctx.beginPath();
-            ctx.moveTo(w/2 - 80, 300);
-            ctx.quadraticCurveTo(w/2, 300 + pull * 1.3, w/2 + 80, 300);
-            ctx.lineTo(w/2 + 80, 310);
-            ctx.quadraticCurveTo(w/2, 310 + pull * 1.3, w/2 - 80, 310);
-            ctx.closePath();
-            ctx.fill();
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/lab3d-core.js"></script>
+<script>
+(function () {
+  var wrap = document.getElementById("canvas-wrap");
+  var infoTitle = document.getElementById("infoTitle");
+  var infoTag = document.getElementById("infoTag");
+  var infoBody = document.getElementById("infoBody");
 
-            // Handle to pull
-            ctx.fillStyle = '#ef4444';
-            ctx.fillRect(w/2 - 8, 305 + pull * 1.3, 16, 25);
+  var lab = Lab3D.create(wrap, {
+    bg: 0x0f172a,
+    cameraPos: [0, 0.8, 9.2],
+    target: [0, 0.1, 0],
+    minDistance: 4.0,
+    maxDistance: 20,
+    ambientIntensity: 0.72,
+    onSelect: function (part) {
+      infoTitle.textContent = part.name;
+      infoTag.textContent = part.tag;
+      infoBody.textContent = part.desc;
+    }
+  });
+  var scene = lab.scene;
 
-            requestAnimationFrame(render);
-        }
-        render();
-    
-    </script>
-    <script src="master_science_suite.js"></script>
+  // Subtle floor grid for spatial depth
+  var grid = new THREE.GridHelper(16, 16, 0x1e3a5f, 0x172554);
+  grid.position.y = -3.4;
+  scene.add(grid);
+
+  // 1. Translucent Ribcage / Torso Shell
+  var cageGroup = new THREE.Group();
+  var ribMat = new THREE.MeshStandardMaterial({
+    color: 0xe2e8f0, transparent: true, opacity: 0.22, roughness: 0.4, metalness: 0.1
+  });
+  for (var i = 0; i < 6; i++) {
+    var y = 1.2 - i * 0.46;
+    var rx = 2.05 + Math.sin(i * 0.5) * 0.32;
+    var rib = new THREE.Mesh(new THREE.TorusGeometry(rx, 0.055, 10, 48, Math.PI * 1.45), ribMat);
+    rib.rotation.x = Math.PI / 2;
+    rib.rotation.z = -Math.PI * 0.22;
+    rib.scale.set(1, 0.68, 1);
+    rib.position.y = y;
+    cageGroup.add(rib);
+  }
+  // Sternum (front bone)
+  var sternum = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.2, 0.12), ribMat);
+  sternum.position.set(0, 0.2, 1.48);
+  cageGroup.add(sternum);
+  scene.add(cageGroup);
+
+  // 2. Nasal Cavity & Pharynx (top)
+  var nasalGroup = new THREE.Group();
+  nasalGroup.position.set(0, 2.75, 0.15);
+  var nasalMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45, metalness: 0.05 });
+  var noseBulb = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24), nasalMat);
+  noseBulb.scale.set(1.0, 0.85, 1.3);
+  nasalGroup.add(noseBulb);
+  var larynx = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.24, 0.55, 20), new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.4 }));
+  larynx.position.set(0, -0.42, -0.15);
+  nasalGroup.add(larynx);
+  scene.add(nasalGroup);
+
+  lab.registerPart(nasalGroup, {
+    id: "nasal",
+    name: "👃 鼻腔与咽喉",
+    tag: "气体入口与过滤",
+    explodeVec: [0, 1.3, 0.5],
+    desc: "空气进入人体的第一道门户。鼻毛可以阻挡灰尘，鼻腔黏膜能温暖并湿润吸入的冷空气，保护后面的气管和肺。课本强调：平时应尽量用鼻呼吸而不是用嘴呼吸。"
+  });
+
+  // 3. Trachea (with cartilage rings)
+  var tracheaGroup = new THREE.Group();
+  tracheaGroup.position.set(0, 1.35, 0);
+  var trachMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.1 });
+  var trachTube = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.8, 24), trachMat);
+  tracheaGroup.add(trachTube);
+  var ringMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.3 });
+  for (var r = 0; r < 8; r++) {
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.032, 8, 24), ringMat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.72 - r * 0.21;
+    tracheaGroup.add(ring);
+  }
+  scene.add(tracheaGroup);
+
+  lab.registerPart(tracheaGroup, {
+    id: "trachea",
+    name: "🎋 气管",
+    tag: "气体主通道",
+    explodeVec: [0, 0.65, 0.9],
+    desc: "连接咽喉和支气管的弹性管道，外壁有一圈圈 C 形软骨环支撑，防止气管塌陷，确保空气在吸气和呼气时时刻畅通无阻。"
+  });
+
+  // 4. Bronchi (Left & Right branches)
+  var bronchiGroup = new THREE.Group();
+  bronchiGroup.position.set(0, 0.35, 0);
+  var bronMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.4 });
+  function makeBranch(xEnd, yEnd, zEnd, rad) {
+    var curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.15, 0),
+      new THREE.Vector3(xEnd * 0.5, yEnd * 0.55, zEnd * 0.5),
+      new THREE.Vector3(xEnd, yEnd, zEnd)
+    ]);
+    return new THREE.Mesh(new THREE.TubeGeometry(curve, 16, rad, 12, false), bronMat);
+  }
+  bronchiGroup.add(makeBranch(-0.95, -0.5, 0, 0.14));
+  bronchiGroup.add(makeBranch(0.95, -0.5, 0, 0.14));
+  bronchiGroup.add(makeBranch(-1.35, -0.95, 0.2, 0.08));
+  bronchiGroup.add(makeBranch(-1.25, -0.25, -0.2, 0.08));
+  bronchiGroup.add(makeBranch(1.35, -0.95, 0.2, 0.08));
+  bronchiGroup.add(makeBranch(1.25, -0.25, -0.2, 0.08));
+  scene.add(bronchiGroup);
+
+  lab.registerPart(bronchiGroup, {
+    id: "bronchi",
+    name: "🌿 左右支气管",
+    tag: "分支导管",
+    explodeVec: [0, 0, 1.35],
+    desc: "气管下端分叉成左、右两条支气管，进入肺部后像大树树枝一样越分越细，把吸入的氧气精准输送到数亿个微小的肺泡里。"
+  });
+
+  // Helper to sculpt organic lung lobe
+  function createLung(isLeft) {
+    var g = new THREE.Group();
+    var lungMat = new THREE.MeshStandardMaterial({
+      color: 0xfb7185, roughness: 0.52, metalness: 0.05, transparent: true, opacity: 0.92
+    });
+    // Sculpted upper & lower lobes
+    var upper = new THREE.Mesh(new THREE.SphereGeometry(0.88, 32, 32), lungMat);
+    upper.scale.set(0.86, 1.35, 0.78);
+    upper.position.set(0, 0.32, 0);
+    g.add(upper);
+
+    var lower = new THREE.Mesh(new THREE.SphereGeometry(0.94, 32, 32), lungMat);
+    lower.scale.set(0.96, 1.15, 0.85);
+    lower.position.set(isLeft ? 0.08 : -0.08, -0.55, 0);
+    g.add(lower);
+
+    // Subtle fissure band
+    var fissure = new THREE.Mesh(
+      new THREE.TorusGeometry(0.76, 0.02, 8, 32),
+      new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.6 })
+    );
+    fissure.rotation.x = Math.PI / 2 + 0.35;
+    fissure.rotation.y = isLeft ? -0.25 : 0.25;
+    fissure.position.y = -0.05;
+    g.add(fissure);
+    return g;
+  }
+
+  // 5. Right Lung (viewer's left side, anatomical right)
+  var rightLung = createLung(false);
+  rightLung.position.set(-1.18, -0.15, 0);
+  scene.add(rightLung);
+  lab.registerPart(rightLung, {
+    id: "rightLung",
+    name: "🫁 右肺（三叶）",
+    tag: "气体交换核心",
+    explodeVec: [-1.75, 0.15, 0.2],
+    desc: "肺是身体进行气体交换的“中转站”。右肺分为上、中、下三叶，体积略大于左肺。肺泡壁极薄，能把吸入的氧气送入血液，同时把血液里的二氧化碳排出体外。"
+  });
+
+  // 6. Left Lung (viewer's right side, slightly smaller to make room for heart)
+  var leftLung = createLung(true);
+  leftLung.scale.set(0.93, 0.96, 0.95);
+  leftLung.position.set(1.18, -0.15, 0);
+  scene.add(leftLung);
+  lab.registerPart(leftLung, {
+    id: "leftLung",
+    name: "🫁 左肺（两叶）",
+    tag: "气体交换核心",
+    explodeVec: [1.75, 0.15, 0.2],
+    desc: "左肺分为上、下两叶，因为左侧胸腔下方要给心脏留出位置，所以左肺比右肺稍窄。吸气时肺部充满空气而扩张，呼气时肺部缩小排出废气。"
+  });
+
+  // 7. Diaphragm (curved dome muscle below lungs)
+  var diaphragmGroup = new THREE.Group();
+  diaphragmGroup.position.set(0, -1.85, 0);
+  var diaphMat = new THREE.MeshStandardMaterial({
+    color: 0xa855f7, roughness: 0.45, metalness: 0.05, side: THREE.DoubleSide
+  });
+  var diaphDome = new THREE.Mesh(
+    new THREE.SphereGeometry(1.95, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.34),
+    diaphMat
+  );
+  diaphDome.scale.set(1.05, 0.52, 0.72);
+  diaphDome.position.y = -0.68;
+  diaphragmGroup.add(diaphDome);
+  scene.add(diaphragmGroup);
+
+  lab.registerPart(diaphragmGroup, {
+    id: "diaphragm",
+    name: "🛡️ 膈肌（呼吸动力泵）",
+    tag: "胸腹分界肌",
+    explodeVec: [0, -1.35, 0.3],
+    desc: "位于胸腔和腹腔之间的圆顶形肌肉。吸气时，膈肌收缩向下压平，胸腔空间变大，空气被“吸”进肺里；呼气时，膈肌舒张向上顶起，胸腔变小，把肺里的气体挤出体外。"
+  });
+
+  // 8. Animated Gas Flow Particles (O2 blue in, CO2 orange out)
+  var pCount = 28;
+  var gasParticles = [];
+  var pGeo = new THREE.SphereGeometry(0.065, 10, 10);
+  for (var p = 0; p < pCount; p++) {
+    var pm = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    scene.add(pm);
+    gasParticles.push({ mesh: pm, phase: p / pCount, side: p % 2 === 0 ? -1 : 1 });
+  }
+
+  // State & controls
+  var breathFreq = 1.6; // rad/s (calm)
+  var breathAmp = 0.13;
+  var showCage = true;
+
+  var stPhase = document.getElementById("stPhase");
+  var stRate = document.getElementById("stRate");
+  var stDiaph = document.getElementById("stDiaph");
+  var stGas = document.getElementById("stGas");
+  var rngExplode = document.getElementById("rngExplode");
+  var valExplode = document.getElementById("valExplode");
+
+  lab.onTick(function (dt, elapsed) {
+    var wave = Math.sin(elapsed * breathFreq); // -1 to +1
+    var deriv = Math.cos(elapsed * breathFreq); // >0 inhaling, <0 exhaling
+    var inhaling = deriv >= 0;
+
+    // Expand/contract lungs
+    var s = 1 + wave * breathAmp;
+    rightLung.scale.set(s, 1 + wave * breathAmp * 0.55, s);
+    leftLung.scale.set(0.93 * s, 0.96 * (1 + wave * breathAmp * 0.55), 0.95 * s);
+
+    // Diaphragm flattens down on inhale, arches up on exhale
+    diaphDome.scale.y = 0.52 - wave * 0.22;
+    diaphDome.position.y = -0.68 - wave * 0.16;
+
+    // Update telemetry
+    stPhase.textContent = inhaling ? "吸气中 ↓" : "呼气中 ↑";
+    stPhase.style.color = inhaling ? "#38bdf8" : "#fb923c";
+    stDiaph.textContent = inhaling ? "收缩下压" : "舒张上顶";
+    stGas.textContent = inhaling ? "O₂ 进入肺" : "CO₂ 排出";
+
+    // Animate gas particles along respiratory path (only when assembled)
+    var showGas = lab.getExplode() < 0.25;
+    gasParticles.forEach(function (gp) {
+      gp.mesh.visible = showGas;
+      if (!showGas) return;
+      gp.phase = (gp.phase + dt * (inhaling ? 0.55 : -0.55) * (breathFreq / 1.6) + 1) % 1;
+      var t = gp.phase;
+      gp.mesh.material.color.setHex(inhaling ? 0x38bdf8 : 0xfb923c);
+      if (t < 0.55) {
+        var u = t / 0.55;
+        gp.mesh.position.set(Math.sin(t * 20) * 0.05, 2.6 - u * 2.1, 0.05);
+      } else {
+        var v = (t - 0.55) / 0.45;
+        gp.mesh.position.set(gp.side * v * 1.15, 0.5 - v * 0.95, Math.cos(t * 15) * 0.12);
+      }
+    });
+  });
+
+  // UI events
+  function setExplodePct(pct) {
+    rngExplode.value = pct;
+    valExplode.textContent = pct + "%";
+    lab.setExplode(pct / 100);
+  }
+  document.getElementById("btnExplode").onclick = function () { setExplodePct(100); };
+  document.getElementById("btnReset").onclick = function () {
+    setExplodePct(0);
+    lab.flyTo([0, 0.8, 9.2], [0, 0.1, 0]);
+  };
+  rngExplode.oninput = function () { setExplodePct(parseInt(rngExplode.value, 10)); };
+
+  document.getElementById("btnCalm").onclick = function () {
+    breathFreq = 1.6; breathAmp = 0.13; stRate.textContent = "18 次/分";
+    document.getElementById("btnCalm").classList.add("active");
+    document.getElementById("btnRun").classList.remove("active");
+  };
+  document.getElementById("btnRun").onclick = function () {
+    breathFreq = 3.4; breathAmp = 0.20; stRate.textContent = "38 次/分";
+    document.getElementById("btnRun").classList.add("active");
+    document.getElementById("btnCalm").classList.remove("active");
+  };
+  document.getElementById("btnCage").onclick = function () {
+    showCage = !showCage;
+    cageGroup.visible = showCage;
+    this.textContent = showCage ? "🦴 透明胸廓: 显示" : "🦴 透明胸廓: 隐藏";
+  };
+
+  document.querySelectorAll("[data-pick]").forEach(function (btn) {
+    btn.onclick = function () { lab.selectById(btn.dataset.pick); };
+  });
+})();
+</script>
 </body>
 </html>

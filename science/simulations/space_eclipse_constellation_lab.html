@@ -1,532 +1,456 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>小学科学大师级实验室：日食月食空间阴影与北斗三维天象仪（六年级下册·宇宙）</title>
-  <style>
-    :root {
-      --bg: #030712;
-      --card: #0f172a;
-      --border: #1e293b;
-      --primary: #f59e0b;
-      --accent: #38bdf8;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding: 16px;
-    }
-    header {
-      max-width: 1240px;
-      margin: 0 auto 16px auto;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-    }
-    .header-left { display: flex; align-items: center; gap: 12px; }
-    h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #fbbf24;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .badge {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fbbf24;
-      font-size: 0.75rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(245, 158, 11, 0.3);
-    }
-    .btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: all 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-    }
-    .btn:hover { border-color: var(--primary); color: var(--primary); }
-    .btn-primary {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      border-color: #d97706;
-      color: #0f172a;
-      font-weight: 700;
-    }
-    .mode-tabs {
-      display: flex;
-      gap: 8px;
-      background: rgba(15, 23, 42, 0.6);
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-    .mode-tab {
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      color: var(--muted);
-      border: none;
-      background: transparent;
-      transition: all 0.2s;
-    }
-    .mode-tab.active {
-      background: var(--primary);
-      color: #0f172a;
-      font-weight: 700;
-    }
-
-    .main-container {
-      max-width: 1240px;
-      width: 100%;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 16px;
-      flex: 1;
-    }
-    @media (max-width: 960px) {
-      .main-container { grid-template-columns: 1fr; }
-    }
-
-    .canvas-panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      position: relative;
-    }
-    .canvas-header {
-      padding: 10px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      background: rgba(15, 23, 42, 0.4);
-    }
-    .canvas-wrapper {
-      position: relative;
-      flex: 1;
-      min-height: 520px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at 50% 50%, #070c18 0%, #020408 100%);
-    }
-    canvas { display: block; }
-
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .card-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #fbbf24;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .form-group { margin-bottom: 12px; }
-    .form-label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-    }
-    input[type=range] {
-      width: 100%;
-      height: 6px;
-      border-radius: 3px;
-      background: #1e293b;
-      outline: none;
-      -webkit-appearance: none;
-    }
-    input[type=range]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--primary);
-      cursor: pointer;
-    }
-    .telemetry-card {
-      background: #060913;
-      border: 1px solid #1e293b;
-      border-radius: 8px;
-      padding: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.75rem;
-      color: #38bdf8;
-      line-height: 1.5;
-      min-height: 95px;
-    }
-    .science-tip {
-      font-size: 0.78rem;
-      line-height: 1.5;
-      color: #cbd5e1;
-      background: rgba(30, 41, 59, 0.5);
-      border-left: 3px solid #f59e0b;
-      padding: 8px 10px;
-      border-radius: 0 8px 8px 0;
-      margin-top: 8px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 日食月食与地球运动实验室 · 小学科学</title>
+<link rel="stylesheet" href="lib/lab3d.css">
 </head>
 <body>
-  <header>
-    <div class="header-left">
-      <h1>🏆 日食月食几何光影与北斗三维空间天象仪</h1>
-      <span class="badge">六下宇宙·天体物理核心</span>
-    </div>
-    <div class="mode-tabs">
-      <button class="mode-tab active" id="tabEclipse" onclick="switchMode('eclipse')">🌑 日食空间本影几何</button>
-      <button class="mode-tab" id="tabLunar" onclick="switchMode('lunar')">🌕 月食红月亮成因</button>
-      <button class="mode-tab" id="tabBigDipper" onclick="switchMode('dipper')">✨ 北斗七星三维空间模型</button>
-    </div>
-    <div style="display:flex; align-items:center; gap:12px;">
-      <a href="index.html" class="btn">← 返回大厅</a>
-    </div>
-  </header>
+<div id="canvas-wrap"></div>
 
-  <div class="main-container">
-    <div class="canvas-panel">
-      <div class="canvas-header">
-        <span id="canvasTitle">🌑 日食空间几何本影光锥与地表观测联动</span>
-        <span style="color: var(--muted); font-size: 0.75rem;">天体几何光学投影 · 真实三维视差</span>
-      </div>
-      <div class="canvas-wrapper">
-        <canvas id="simCanvas" width="840" height="520"></canvas>
-      </div>
-    </div>
+<div class="hud-top">
+  <div class="hud-title-card">
+    <h1><span class="hud-badge-3d">3D 互动</span> 日食月食与地球运动实验室</h1>
+    <div class="hud-sub">教科版小学科学 · 六年级《地球的运动》《宇宙》</div>
+  </div>
+  <a class="hud-switch-2d" href="space_eclipse_constellation_lab_2d.html" title="对比查看原 2D 版本">🔄 对比 2D 原版</a>
+</div>
 
-    <div class="sidebar">
-      <div class="card" id="ctrlCard">
-        <!-- Injected -->
-      </div>
-
-      <div class="card">
-        <div class="card-title">📊 天文轨道与空间几何遥测</div>
-        <div class="telemetry-card" id="telem">
-          初始化中...
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">📖 科学家视角与学科大概念</div>
-        <div class="science-tip" id="scienceTip">
-          光的直线传播造成了天体阴影遮蔽。当月球运行到太阳和地球之间三者排成一条直线时，月球挡住太阳光投向地球的阴影便发生了日食；星座只是地球视线方向上星星的视觉投影，实际上各颗恒星距离地球深浅相距数十乃至上百光年！
-        </div>
-      </div>
+<aside class="hud-panel">
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🔭 现象与视角预设</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn active" id="btnOverview">🌌 太空全景</button>
+      <button type="button" class="hud-btn" id="btnSolar">🌑 日食演练</button>
+      <button type="button" class="hud-btn" id="btnLunar">🌕 月食演练</button>
+      <button type="button" class="hud-btn" id="btnTilt">🧭 观察地轴</button>
     </div>
   </div>
 
-  <script>
-    const canvas = document.getElementById('simCanvas');
-    const ctx = canvas.getContext('2d');
-    const telem = document.getElementById('telem');
-    const ctrlCard = document.getElementById('ctrlCard');
-    const canvasTitle = document.getElementById('canvasTitle');
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🎛️ 运行与参数控制</span></div>
+    <div class="hud-btn-grid" style="margin-bottom:10px;">
+      <button type="button" class="hud-btn emerald" id="btnPlay">⏸ 暂停公转</button>
+      <button type="button" class="hud-btn" id="btnShadow">🌗 本影锥: 开</button>
+    </div>
+    <div class="hud-slider-row">
+      <div class="hud-slider-label"><span>月球公转角度（月相）</span><span class="hud-slider-val" id="valMoonAng">45°</span></div>
+      <input type="range" class="hud-slider" id="rngMoon" min="0" max="360" value="45">
+    </div>
+    <div class="hud-slider-row">
+      <div class="hud-slider-label"><span>运行速度</span><span class="hud-slider-val" id="valSpeed">1.0x</span></div>
+      <input type="range" class="hud-slider" id="rngSpeed" min="0" max="30" value="10">
+    </div>
+  </div>
 
-    let currentMode = 'eclipse'; // eclipse, lunar, dipper
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>📊 实时天文状态</span></div>
+    <div class="hud-stat-grid">
+      <div class="hud-stat"><div class="hud-stat-k">当前月相</div><div class="hud-stat-v" id="stPhase">娥眉月</div></div>
+      <div class="hud-stat"><div class="hud-stat-k">天象判定</div><div class="hud-stat-v" id="stEvent">正常运行</div></div>
+      <div class="hud-stat"><div class="hud-stat-k">地轴倾角</div><div class="hud-stat-v">23.5°</div></div>
+      <div class="hud-stat"><div class="hud-stat-k">农历约</div><div class="hud-stat-v" id="stDay">初四</div></div>
+    </div>
+  </div>
 
-    // State: Eclipse
-    let moonYOffset = 0; // -60 to 60 (drags moon perpendicular to sun-earth line)
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>👆 点选天体看解析</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn" data-pick="sun">☀️ 太阳</button>
+      <button type="button" class="hud-btn" data-pick="earth">🌍 地球</button>
+      <button type="button" class="hud-btn" data-pick="moon">🌙 月球</button>
+      <button type="button" class="hud-btn" data-pick="axis">🧭 地轴</button>
+    </div>
+  </div>
+</aside>
 
-    // State: Dipper
-    let dipperRot = 0; // -90 to 90 degrees
-    const stars = [
-      { name: '天枢', x: 220, y: 140, dist: 124 },
-      { name: '天璇', x: 230, y: 220, dist: 79 },
-      { name: '天玑', x: 330, y: 230, dist: 84 },
-      { name: '天权', x: 340, y: 170, dist: 81 },
-      { name: '玉衡', x: 420, y: 190, dist: 81 },
-      { name: '开阳', x: 500, y: 220, dist: 78 },
-      { name: '摇光', x: 580, y: 270, dist: 101 }
+<div class="hud-info" id="infoCard">
+  <div class="hud-info-head">
+    <span class="hud-info-title" id="infoTitle">🌍 日-地-月 3D 交互系统</span>
+    <span class="hud-info-tag" id="infoTag">空间建模</span>
+  </div>
+  <div class="hud-info-body" id="infoBody">
+    太阳位于中心发光，地球绕太阳公转并保持 23.5° 地轴倾斜自转，月球绕地球公转。点击右侧「日食演练」或「月食演练」，并拖拽视角观察半透明阴影锥如何投射！
+  </div>
+  <div class="hud-info-hint">🖱️ 左键拖拽 360° 旋转 · 滚轮缩放 · 点击任意天体查看课本知识点</div>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/lab3d-core.js"></script>
+<script>
+(function () {
+  var wrap = document.getElementById("canvas-wrap");
+  var infoTitle = document.getElementById("infoTitle");
+  var infoTag = document.getElementById("infoTag");
+  var infoBody = document.getElementById("infoBody");
+
+  var lab = Lab3D.create(wrap, {
+    bg: 0x050814,
+    cameraPos: [0, 8.5, 16.5],
+    target: [2.2, 0, 0],
+    minDistance: 3.5,
+    maxDistance: 42,
+    lighting: "custom",
+    exposure: 1.15,
+    onSelect: function (part) {
+      infoTitle.textContent = part.name;
+      infoTag.textContent = part.tag;
+      infoBody.textContent = part.desc;
+    }
+  });
+  var scene = lab.scene;
+
+  // Custom space lighting: strong sunlight from origin + subtle starlight fill
+  scene.add(new THREE.AmbientLight(0x334155, 0.55));
+  var sunLight = new THREE.PointLight(0xfff7ed, 2.8, 90, 0.8);
+  sunLight.position.set(0, 0, 0);
+  sunLight.castShadow = true;
+  scene.add(sunLight);
+
+  // Starfield (2000 stars)
+  (function buildStars() {
+    var count = 2000;
+    var pos = new Float32Array(count * 3);
+    var col = new Float32Array(count * 3);
+    for (var i = 0; i < count; i++) {
+      var r = 60 + Math.random() * 70;
+      var theta = Math.random() * Math.PI * 2;
+      var phi = Math.acos(2 * Math.random() - 1);
+      pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      pos[i * 3 + 2] = r * Math.cos(phi);
+      var tint = 0.75 + Math.random() * 0.25;
+      col[i * 3] = tint;
+      col[i * 3 + 1] = tint * (0.9 + Math.random() * 0.1);
+      col[i * 3 + 2] = 1.0;
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 0.32, vertexColors: true, transparent: true, opacity: 0.9 })));
+  })();
+
+  // Procedural textures
+  function makeSunTexture() {
+    var cv = document.createElement("canvas");
+    cv.width = 512; cv.height = 256;
+    var ctx = cv.getContext("2d");
+    var grd = ctx.createLinearGradient(0, 0, 512, 256);
+    grd.addColorStop(0, "#fb923c");
+    grd.addColorStop(0.5, "#facc15");
+    grd.addColorStop(1, "#f97316");
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, 512, 256);
+    for (var i = 0; i < 420; i++) {
+      ctx.fillStyle = i % 2 ? "rgba(254, 240, 138, 0.35)" : "rgba(234, 88, 12, 0.28)";
+      ctx.beginPath();
+      ctx.arc(Math.random() * 512, Math.random() * 256, 3 + Math.random() * 14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return new THREE.CanvasTexture(cv);
+  }
+
+  function makeEarthTexture() {
+    var cv = document.createElement("canvas");
+    cv.width = 512; cv.height = 256;
+    var ctx = cv.getContext("2d");
+    // Ocean
+    ctx.fillStyle = "#1d4ed8";
+    ctx.fillRect(0, 0, 512, 256);
+    // Stylized continents
+    var blobs = [
+      [110, 95, 58, 36, "#22c55e"], [150, 155, 34, 42, "#16a34a"],
+      [270, 82, 74, 40, "#22c55e"], [290, 145, 42, 48, "#eab308"],
+      [375, 96, 62, 34, "#15803d"], [410, 170, 32, 24, "#22c55e"]
     ];
-
-    function switchMode(m) {
-      currentMode = m;
-      document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
-      if (m === 'eclipse') document.getElementById('tabEclipse').classList.add('active');
-      if (m === 'lunar') document.getElementById('tabLunar').classList.add('active');
-      if (m === 'dipper') document.getElementById('tabBigDipper').classList.add('active');
-      renderSidebar();
-    }
-
-    function renderSidebar() {
-      if (currentMode === 'eclipse') {
-        canvasTitle.textContent = '🌑 日食空间几何本影光锥与地表观测联动';
-        ctrlCard.innerHTML = `
-          <div class="card-title">🌘 月球轨道交点调节</div>
-          <div class="form-group">
-            <div class="form-label"><span>🌙 月球黄道面偏离位移</span><span style="color:#fbbf24; font-weight:bold;">${moonYOffset} px</span></div>
-            <input type="range" min="-50" max="50" step="2" value="${moonYOffset}" oninput="moonYOffset=parseInt(this.value); renderSidebar();">
-          </div>
-          <div style="display:flex; flex-direction:column; gap:6px;">
-            <button class="btn btn-primary" onclick="moonYOffset=0; renderSidebar();">🌑 日全食模式 (日地月中轴严格对齐)</button>
-            <button class="btn" onclick="moonYOffset=22; renderSidebar();">🌗 日偏食模式 (月球部分遮挡太阳)</button>
-            <button class="btn" onclick="moonYOffset=-45; renderSidebar();">☀️ 正常新月 (黄白交角未发生食)</button>
-          </div>
-        `;
-      } else if (currentMode === 'lunar') {
-        canvasTitle.textContent = '🌕 月食空间几何与地球大气折射红月亮成因';
-        ctrlCard.innerHTML = `
-          <div class="card-title">🔴 月食发生机制</div>
-          <p style="font-size:0.8rem; color:var(--muted); line-height:1.5;">当月球运行到地球后方的本影区时，太阳光被地球遮挡；但波长最长的红光经地球大气层折射投在月球上，呈现神秘古铜色“红月亮”！</p>
-          <div style="display:flex; flex-direction:column; gap:6px;">
-            <button class="btn btn-primary" onclick="moonYOffset=0; renderSidebar();">🌕 月全食 (完全进入地球本影·红月亮)</button>
-            <button class="btn" onclick="moonYOffset=30; renderSidebar();">🌖 月偏食 (部分进入本影)</button>
-          </div>
-        `;
-      } else if (currentMode === 'dipper') {
-        canvasTitle.textContent = '✨ 北斗七星三维立体空间模型（打破平面星座假象）';
-        ctrlCard.innerHTML = `
-          <div class="card-title">🔄 空间三维视角旋转</div>
-          <div class="form-group">
-            <div class="form-label"><span>🔭 视线旋转角 (绕垂直轴)</span><span style="color:#38bdf8; font-weight:bold;">${dipperRot}°</span></div>
-            <input type="range" min="-85" max="85" step="2" value="${dipperRot}" oninput="dipperRot=parseInt(this.value); renderSidebar();">
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-primary" style="flex:1;" onclick="dipperRot=0; renderSidebar();">🌍 地球视角 (看像勺子)</button>
-            <button class="btn" onclick="dipperRot=65; renderSidebar();">🌌 侧面宇宙深空视角</button>
-          </div>
-        `;
-      }
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      if (currentMode === 'eclipse') {
-        drawSolarEclipse();
-      } else if (currentMode === 'lunar') {
-        drawLunarEclipse();
-      } else if (currentMode === 'dipper') {
-        drawDipper3D();
-      }
-
-      requestAnimationFrame(draw);
-    }
-
-    // --- Mode 1: Solar Eclipse ---
-    function drawSolarEclipse() {
-      const sunX = 120, sunY = 260, sunR = 80;
-      const moonX = 400, moonY = 260 + moonYOffset, moonR = 24;
-      const earthX = 680, earthY = 260, earthR = 50;
-
-      // 1. Light Rays: Sun to Moon to Earth (Umbra & Penumbra)
-      // Top tangent
-      ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
+    blobs.forEach(function (b) {
+      ctx.fillStyle = b[4];
       ctx.beginPath();
-      ctx.moveTo(sunX, sunY - sunR);
-      ctx.lineTo(moonX, moonY - moonR);
-      ctx.lineTo(earthX, earthY - earthR - 40);
-      ctx.lineTo(earthX, earthY + earthR + 40);
-      ctx.lineTo(moonX, moonY + moonR);
-      ctx.lineTo(sunX, sunY + sunR);
-      ctx.closePath();
+      ctx.ellipse(b[0], b[1], b[2], b[3], 0.25, 0, Math.PI * 2);
       ctx.fill();
-
-      // Umbra Core Cone (Dark)
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+    });
+    // Polar caps
+    ctx.fillStyle = "rgba(248,250,252,0.9)";
+    ctx.fillRect(0, 0, 512, 16);
+    ctx.fillRect(0, 240, 512, 16);
+    // Wispy clouds
+    ctx.fillStyle = "rgba(255,255,255,0.28)";
+    for (var i = 0; i < 65; i++) {
       ctx.beginPath();
-      ctx.moveTo(moonX, moonY - moonR);
-      ctx.lineTo(earthX, moonY);
-      ctx.lineTo(moonX, moonY + moonR);
-      ctx.closePath();
+      ctx.ellipse(Math.random() * 512, 24 + Math.random() * 208, 14 + Math.random() * 26, 4 + Math.random() * 6, 0, 0, Math.PI * 2);
       ctx.fill();
-
-      // 2. Draw Sun
-      const sunGrad = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, sunR);
-      sunGrad.addColorStop(0, '#fef08a');
-      sunGrad.addColorStop(0.7, '#f59e0b');
-      sunGrad.addColorStop(1, 'rgba(239, 68, 68, 0.4)');
-      ctx.fillStyle = sunGrad;
-      ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText('☀️ 太阳 (巨大光源)', sunX - 50, sunY + sunR + 30);
-
-      // 3. Draw Moon
-      ctx.fillStyle = '#64748b';
-      ctx.beginPath(); ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('🌙 月球', moonX - 16, moonY + 45);
-
-      // 4. Draw Earth
-      const earthGrad = ctx.createRadialGradient(earthX - 15, earthY - 15, 5, earthX, earthY, earthR);
-      earthGrad.addColorStop(0, '#38bdf8');
-      earthGrad.addColorStop(0.8, '#0369a1');
-      earthGrad.addColorStop(1, '#0f172a');
-      ctx.fillStyle = earthGrad;
-      ctx.beginPath(); ctx.arc(earthX, earthY, earthR, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('🌍 地球 (观察者)', earthX - 40, earthY + earthR + 30);
-
-      // 5. Inset Box: View from Earth!
-      const insetX = 700, insetY = 80;
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(insetX - 60, insetY - 60, 120, 120);
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.strokeRect(insetX - 60, insetY - 60, 120, 120);
-
-      // Sun on sky
-      ctx.fillStyle = '#f59e0b';
-      ctx.beginPath(); ctx.arc(insetX, insetY, 32, 0, Math.PI * 2); ctx.fill();
-
-      // Moon blocking sun
-      ctx.fillStyle = '#030712';
-      ctx.beginPath();
-      ctx.arc(insetX, insetY + moonYOffset * 0.7, 32, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('🔭 地球地面望远镜视野', insetX, insetY + 50);
-
-      const isTotal = Math.abs(moonYOffset) < 6;
-      const isPartial = Math.abs(moonYOffset) >= 6 && Math.abs(moonYOffset) < 38;
-      ctx.fillStyle = isTotal ? '#ef4444' : (isPartial ? '#f59e0b' : '#10b981');
-      ctx.fillText(isTotal ? '🌑 日全食！太阳完全被遮' : (isPartial ? '🌗 日偏食！太阳被月球咬去一块' : '☀️ 无日食 (月球未挡住视线)'), insetX, insetY - 45);
-      ctx.textAlign = 'left';
-
-      telem.innerHTML = `
-[日食天文空间几何遥测]
-• 三球空间排列: 太阳 ➔ 【月球在中间】 ➔ 地球 (发生于农历初一朔日)
-• 几何光影本质: 月球本影投在地球表面极窄区域，形成日全食；半影区形成日偏食；
-• 地面天象判定: ${isTotal ? '日全食 (白昼如夜，日冕大放异彩)' : (isPartial ? '日偏食 (太阳如月牙弯曲)' : '太阳完整照耀地球')}
-      `.trim();
     }
+    return new THREE.CanvasTexture(cv);
+  }
 
-    // --- Mode 2: Lunar Eclipse ---
-    function drawLunarEclipse() {
-      const sunX = 120, sunY = 260, sunR = 80;
-      const earthX = 420, earthY = 260, earthR = 48;
-      const moonX = 700, moonY = 260 + moonYOffset, moonR = 18;
-
-      // Earth Shadow Cone
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
-      ctx.beginPath();
-      ctx.moveTo(earthX, earthY - earthR);
-      ctx.lineTo(earthX + 340, earthY - earthR * 0.7);
-      ctx.lineTo(earthX + 340, earthY + earthR * 0.7);
-      ctx.lineTo(earthX, earthY + earthR);
-      ctx.closePath();
-      ctx.fill();
-
-      // Sun
-      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI*2); ctx.fill();
-      // Earth
-      ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(earthX, earthY, earthR, 0, Math.PI*2); ctx.fill();
-
-      // Moon inside shadow (Blood Moon reddish!)
-      const inShadow = Math.abs(moonYOffset) < 26;
-      ctx.fillStyle = inShadow ? '#991b1b' : '#f8fafc';
-      ctx.beginPath(); ctx.arc(moonX, moonY, moonR, 0, Math.PI*2); ctx.fill();
-
-      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(inShadow ? '🌕 月全食！呈现古铜红月亮（地球大气折射红光）' : '🌕 正常满月 (月球未进入地球本影)', 420, 80);
-      ctx.textAlign = 'left';
-
-      telem.innerHTML = `
-[月食天文遥测]
-• 三球排列: 太阳 ➔ 【地球在中间】 ➔ 月球 (发生于农历十五望日)
-• 红月亮科学原理解密: 太阳七色光经过地球厚重大气层时，蓝紫短波光全部被散射，只有波长最长的红光能穿透大气发生折射，投射到本影中的月球表面，使月球呈现神秘暗红古铜色！
-      `.trim();
+  function makeMoonTexture() {
+    var cv = document.createElement("canvas");
+    cv.width = 256; cv.height = 128;
+    var ctx = cv.getContext("2d");
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillRect(0, 0, 256, 128);
+    for (var i = 0; i < 90; i++) {
+      var x = Math.random() * 256, y = Math.random() * 128, r = 2 + Math.random() * 9;
+      ctx.fillStyle = "rgba(100,116,139,0.4)";
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(241,245,249,0.35)";
+      ctx.lineWidth = 1; ctx.stroke();
     }
+    return new THREE.CanvasTexture(cv);
+  }
 
-    // --- Mode 3: Dipper 3D ---
-    function drawDipper3D() {
-      const cx = 420, cy = 250;
-      const rad = dipperRot * Math.PI / 180;
+  // 1. Sun
+  var sunGroup = new THREE.Group();
+  var sunMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(2.3, 40, 40),
+    new THREE.MeshBasicMaterial({ map: makeSunTexture() })
+  );
+  sunGroup.add(sunMesh);
+  // Corona glow
+  var glowMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.22, side: THREE.BackSide });
+  sunGroup.add(new THREE.Mesh(new THREE.SphereGeometry(2.85, 32, 32), glowMat));
+  scene.add(sunGroup);
 
-      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(Math.abs(dipperRot) < 15 ? '🌍 在地球上看：七颗星在天球上投影成熟悉的“勺子”形状' : '🌌 侧向宇宙深空视角：七星彼此相距几十光年，根本不在同一个平面！', cx, 60);
-      ctx.textAlign = 'left';
+  lab.registerPart(sunGroup, {
+    id: "sun",
+    name: "☀️ 太阳（恒星）",
+    tag: "光源中心",
+    desc: "太阳是太阳系的中心恒星，通过内部核聚变源源不断向外发出光和热。太阳的直径约是地球的 109 倍，是地球昼夜交替、四季更替以及日食月食形成的唯一光源。"
+  });
 
-      // Project 3D coordinates
-      const projStars = stars.map(s => {
-        // Star 3D coord relative to cluster center (x=380, z=90)
-        const rx = s.x - 380;
-        const rz = (s.dist - 90) * 4; // depth scale
+  // Earth orbit ring
+  var EARTH_ORBIT_R = 9.0;
+  var earthOrbit = new THREE.Mesh(
+    new THREE.RingGeometry(EARTH_ORBIT_R - 0.035, EARTH_ORBIT_R + 0.035, 128),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.35 })
+  );
+  earthOrbit.rotation.x = Math.PI / 2;
+  scene.add(earthOrbit);
 
-        // Rotate around Y axis
-        const rotX = rx * Math.cos(rad) - rz * Math.sin(rad);
-        const rotZ = rx * Math.sin(rad) + rz * Math.cos(rad);
+  // 2. Earth System Pivot (orbits Sun)
+  var earthSystem = new THREE.Group();
+  earthSystem.position.set(EARTH_ORBIT_R, 0, 0);
+  scene.add(earthSystem);
 
-        return {
-          name: s.name,
-          dist: s.dist,
-          screenX: cx + rotX,
-          screenY: s.y,
-          size: Math.max(3, 7 - rotZ * 0.02)
-        };
-      });
+  var earthTiltGroup = new THREE.Group();
+  earthTiltGroup.rotation.z = THREE.MathUtils.degToRad(23.5);
+  earthSystem.add(earthTiltGroup);
 
-      // Draw constellation lines
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let i = 0; i < projStars.length; i++) {
-        if (i === 0) ctx.moveTo(projStars[i].screenX, projStars[i].screenY);
-        else ctx.lineTo(projStars[i].screenX, projStars[i].screenY);
-      }
-      ctx.stroke();
-      // Spoon box closure (star 0 to 3)
-      ctx.beginPath();
-      ctx.moveTo(projStars[0].screenX, projStars[0].screenY);
-      ctx.lineTo(projStars[3].screenX, projStars[3].screenY);
-      ctx.stroke();
+  var earthMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1.15, 36, 36),
+    new THREE.MeshStandardMaterial({ map: makeEarthTexture(), roughness: 0.65, metalness: 0.05 })
+  );
+  earthMesh.receiveShadow = true;
+  earthTiltGroup.add(earthMesh);
 
-      // Draw Stars
-      projStars.forEach(s => {
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(s.screenX, s.screenY, s.size, 0, Math.PI*2); ctx.fill();
+  // Atmosphere halo
+  earthTiltGroup.add(new THREE.Mesh(
+    new THREE.SphereGeometry(1.24, 32, 32),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16, side: THREE.BackSide })
+  ));
 
-        ctx.fillStyle = '#38bdf8'; ctx.font = '11px sans-serif';
-        ctx.fillText(`${s.name} (${s.dist}光年)`, s.screenX + 8, s.screenY + 4);
-      });
+  // Earth's axis rod (tilted 23.5 deg)
+  var axisMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.035, 0.035, 3.3, 12),
+    new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x9f1239, emissiveIntensity: 0.4 })
+  );
+  earthTiltGroup.add(axisMesh);
 
-      telem.innerHTML = `
-[星座三维视差空间遥测] 当前观测旋转角: ${dipperRot}°
-• 北斗七星空间深度数据:
-  天枢(124光年) | 天璇(79光年) | 天玑(84光年) | 天权(81光年)
-  玉衡(81光年)  | 开阳(78光年) | 摇光(101光年)
-• 科学核心真相: 星座只是人类从地球视角出发的平面想象；它们在浩瀚宇宙中深浅不一、相距极远，并无物理联系！
-      `.trim();
+  lab.registerPart(earthMesh, {
+    id: "earth",
+    name: "🌍 地球（行星）",
+    tag: "自转与公转",
+    desc: "地球自西向东自转一周约 24 小时，面向太阳的一面是白天，背向太阳的一面是黑夜（昼夜交替）；同时地球绕太阳公转一周约 365 天，配合 23.5° 倾斜的地轴形成春夏秋冬四季。"
+  });
+  lab.registerPart(axisMesh, {
+    id: "axis",
+    name: "🧭 地轴（倾斜 23.5°）",
+    tag: "四季成因关键",
+    desc: "地球自转时围绕一根假想的轴——地轴，它始终倾斜约 23.5° 且北端指向北极星附近。正因为地轴倾斜，公转过程中太阳直射点在南北回归线之间移动，才产生了四季变化与极昼极夜。"
+  });
+
+  // Earth's shadow cone (points away from Sun)
+  var earthShadow = new THREE.Mesh(
+    new THREE.ConeGeometry(1.15, 6.2, 32, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.52, side: THREE.DoubleSide, depthWrite: false })
+  );
+  earthShadow.rotation.z = Math.PI / 2; // tip pointing +X (away from sun at origin)
+  earthShadow.position.set(3.1, 0, 0);
+  earthSystem.add(earthShadow);
+
+  // Moon orbit ring around Earth
+  var MOON_ORBIT_R = 3.2;
+  var moonOrbit = new THREE.Mesh(
+    new THREE.RingGeometry(MOON_ORBIT_R - 0.025, MOON_ORBIT_R + 0.025, 96),
+    new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0.42 })
+  );
+  moonOrbit.rotation.x = Math.PI / 2;
+  earthSystem.add(moonOrbit);
+
+  // 3. Moon + Moon shadow cone
+  var moonGroup = new THREE.Group();
+  earthSystem.add(moonGroup);
+
+  var moonMat = new THREE.MeshStandardMaterial({ map: makeMoonTexture(), roughness: 0.88, metalness: 0.02 });
+  var moonMesh = new THREE.Mesh(new THREE.SphereGeometry(0.36, 28, 28), moonMat);
+  moonGroup.add(moonMesh);
+
+  var moonShadow = new THREE.Mesh(
+    new THREE.ConeGeometry(0.36, 3.6, 24, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.58, side: THREE.DoubleSide, depthWrite: false })
+  );
+  moonShadow.rotation.z = Math.PI / 2;
+  moonShadow.position.set(1.8, 0, 0);
+  moonGroup.add(moonShadow);
+
+  lab.registerPart(moonMesh, {
+    id: "moon",
+    name: "🌙 月球（地球的天然卫星）",
+    tag: "月相与食象",
+    desc: "月球本身不发光，靠反射太阳光被我们看见。月球绕地球公转周期约 29.5 天（农历一个月）。当月球运行到太阳和地球之间（农历初一）可能发生日食；当地球挡在太阳和月球之间（农历十五）可能发生月食。"
+  });
+
+  // Simulation state
+  var playing = true;
+  var showShadows = true;
+  var earthAngle = 0; // Keep earth at angle 0 by default for crisp eclipse alignment, or orbit slowly
+  var moonDeg = 45;
+  var speed = 1.0;
+
+  var rngMoon = document.getElementById("rngMoon");
+  var rngSpeed = document.getElementById("rngSpeed");
+  var valMoonAng = document.getElementById("valMoonAng");
+  var valSpeed = document.getElementById("valSpeed");
+  var stPhase = document.getElementById("stPhase");
+  var stEvent = document.getElementById("stEvent");
+  var stDay = document.getElementById("stDay");
+  var btnPlay = document.getElementById("btnPlay");
+  var btnShadow = document.getElementById("btnShadow");
+
+  function updateAstronomy() {
+    var rad = THREE.MathUtils.degToRad(moonDeg);
+    // Angle 180 deg = between Sun (origin) and Earth (+X) -> Solar Eclipse (New Moon)
+    // Angle 0 deg = behind Earth (+X) -> Lunar Eclipse (Full Moon)
+    moonGroup.position.set(Math.cos(rad) * MOON_ORBIT_R, 0, Math.sin(rad) * MOON_ORBIT_R);
+
+    // Keep shadow cones pointing directly away from Sun (world origin)
+    var earthWorldPos = earthSystem.position;
+    var awayAngle = Math.atan2(earthWorldPos.z, earthWorldPos.x);
+    earthShadow.rotation.set(0, -awayAngle, Math.PI / 2);
+    earthShadow.position.set(Math.cos(awayAngle) * 3.1, 0, Math.sin(awayAngle) * 3.1);
+    earthShadow.visible = showShadows;
+
+    moonShadow.rotation.set(0, -awayAngle, Math.PI / 2);
+    moonShadow.position.set(Math.cos(awayAngle) * 1.8, 0, Math.sin(awayAngle) * 1.8);
+    moonShadow.visible = showShadows;
+
+    // Normalize phase relative to Sun-Earth vector (180 = New Moon, 0 = Full Moon)
+    var norm = ((moonDeg - 180) % 360 + 360) % 360;
+    var lunarDay = Math.max(1, Math.min(30, Math.round(norm / 12) + 1));
+    var dayNames = ["初一","初二","初三","初四","初五","初六","初七","初八","初九","初十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十","廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"];
+    stDay.textContent = dayNames[lunarDay - 1] || "初一";
+
+    var isSolar = (norm < 8 || norm > 352);
+    var isLunar = (Math.abs(norm - 180) < 10);
+
+    if (isSolar) {
+      stPhase.textContent = "新月（朔）";
+      stEvent.textContent = "🌑 发生日食！";
+      stEvent.style.color = "#f97316";
+      moonMat.color.setHex(0xffffff);
+    } else if (isLunar) {
+      stPhase.textContent = "满月（望）";
+      stEvent.textContent = "🌕 发生月食！";
+      stEvent.style.color = "#ef4444";
+      moonMat.color.setHex(0xdc2626); // Blood moon tint inside Earth's umbra
+    } else {
+      stEvent.textContent = "正常运行";
+      stEvent.style.color = "#34d399";
+      moonMat.color.setHex(0xffffff);
+      if (norm < 80) stPhase.textContent = "娥眉月";
+      else if (norm < 100) stPhase.textContent = "上弦月";
+      else if (norm < 170) stPhase.textContent = "盈凸月";
+      else if (norm < 260) stPhase.textContent = "亏凸月";
+      else if (norm < 280) stPhase.textContent = "下弦月";
+      else stPhase.textContent = "残月";
     }
+    valMoonAng.textContent = Math.round(moonDeg) + "°";
+    rngMoon.value = Math.round(moonDeg);
+  }
 
-    renderSidebar();
-    requestAnimationFrame(draw);
-  </script>
+  lab.onTick(function (dt) {
+    sunMesh.rotation.y += dt * 0.12;
+    earthMesh.rotation.y += dt * (0.65 * Math.max(0.2, speed));
+    if (playing) {
+      moonDeg = (moonDeg + dt * 22 * speed) % 360;
+      updateAstronomy();
+    }
+  });
+
+  // UI bindings
+  function setActivePreset(id) {
+    ["btnOverview", "btnSolar", "btnLunar", "btnTilt"].forEach(function (k) {
+      document.getElementById(k).classList.toggle("active", k === id);
+    });
+  }
+
+  document.getElementById("btnOverview").onclick = function () {
+    setActivePreset("btnOverview");
+    lab.flyTo([0, 8.5, 16.5], [2.2, 0, 0]);
+  };
+  document.getElementById("btnSolar").onclick = function () {
+    setActivePreset("btnSolar");
+    playing = false; btnPlay.textContent = "▶ 继续公转";
+    moonDeg = 180;
+    updateAstronomy();
+    lab.flyTo([7.0, 2.8, 5.2], [7.8, 0, 0]);
+    infoTitle.textContent = "🌑 日食形成原理（农历初一）";
+    infoTag.textContent = "三球成一线";
+    infoBody.textContent = "月球运行到太阳和地球正中间，月球不透明的球体挡住了太阳射向地球的光，月球的本影锥正好落在地球表面，阴影区的人就能看到日全食！";
+  };
+  document.getElementById("btnLunar").onclick = function () {
+    setActivePreset("btnLunar");
+    playing = false; btnPlay.textContent = "▶ 继续公转";
+    moonDeg = 0;
+    updateAstronomy();
+    lab.flyTo([11.5, 3.2, 5.8], [10.8, 0, 0]);
+    infoTitle.textContent = "🌕 月食形成原理（农历十五）";
+    infoTag.textContent = "红月亮现象";
+    infoBody.textContent = "地球运行到太阳和月球正中间，地球挡住了太阳光，月球完全钻进地球巨大的本影锥里，形成月全食。经地球大气层折射的红光照在月面上，形成“红月亮”。";
+  };
+  document.getElementById("btnTilt").onclick = function () {
+    setActivePreset("btnTilt");
+    lab.flyTo([9.0, 1.4, 4.0], [9.0, 0, 0]);
+    lab.selectById("axis");
+  };
+
+  btnPlay.onclick = function () {
+    playing = !playing;
+    btnPlay.textContent = playing ? "⏸ 暂停公转" : "▶ 继续公转";
+  };
+  btnShadow.onclick = function () {
+    showShadows = !showShadows;
+    btnShadow.textContent = showShadows ? "🌗 本影锥: 开" : "🌗 本影锥: 关";
+    updateAstronomy();
+  };
+  rngMoon.oninput = function () {
+    playing = false; btnPlay.textContent = "▶ 继续公转";
+    moonDeg = parseFloat(rngMoon.value);
+    updateAstronomy();
+  };
+  rngSpeed.oninput = function () {
+    speed = parseFloat(rngSpeed.value) / 10;
+    valSpeed.textContent = speed.toFixed(1) + "x";
+  };
+
+  document.querySelectorAll("[data-pick]").forEach(function (btn) {
+    btn.onclick = function () { lab.selectById(btn.dataset.pick); };
+  });
+
+  updateAstronomy();
+})();
+</script>
 </body>
 </html>

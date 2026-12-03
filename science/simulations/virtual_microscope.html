@@ -1,422 +1,410 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>小学科学探究微仿真：虚拟显微镜调焦实验室（五年级上册·微小世界）</title>
-  <style>
-    :root {
-      --bg: #090d16;
-      --card: #131c2e;
-      --border: #24344d;
-      --primary: #10b981;
-      --accent: #38bdf8;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding: 16px;
-    }
-    header {
-      max-width: 1200px;
-      margin: 0 auto 16px auto;
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-    }
-    .badge {
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--primary);
-      padding: 4px 10px;
-      border-radius: 9999px;
-      font-size: 13px;
-      font-weight: 600;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-    h1 { font-size: 1.25rem; font-weight: 700; }
-    .main-grid {
-      max-width: 1200px;
-      margin: 0 auto;
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 16px;
-      flex: 1;
-    }
-    @media (max-width: 900px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-    }
-    .canvas-box {
-      flex: 1;
-      min-height: 440px;
-      background: #020617;
-      border-radius: 8px;
-      position: relative;
-      overflow: hidden;
-      border: 1px solid #1a273f;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    canvas { width: 100%; height: 100%; display: block; }
-
-    .controls { display: flex; flex-direction: column; gap: 14px; }
-    .control-group {
-      background: #101624;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #233147;
-    }
-    .control-header {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    button {
-      background: #1e293b;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    button:hover { background: #334155; }
-    button.active {
-      background: var(--primary);
-      color: #0b0f19;
-      border-color: var(--primary);
-    }
-
-    input[type="range"] {
-      width: 100%;
-      height: 6px;
-      background: #334155;
-      border-radius: 3px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-    .focus-badge {
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: bold;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 高倍光学显微镜解剖与观察实验室 · 小学科学</title>
+<link rel="stylesheet" href="lib/lab3d.css">
+<style>
+.eyepiece-box {
+  position: fixed; top: 82px; left: 14px; z-index: 20;
+  width: 176px;
+  background: rgba(15, 23, 42, 0.84);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 14px; padding: 10px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+.eyepiece-title { font-size: 11.5px; font-weight: 700; color: #7dd3fc; margin-bottom: 7px; }
+#eyeCanvas {
+  width: 148px; height: 148px; border-radius: 50%;
+  border: 3px solid #38bdf8; background: #f8fafc;
+  display: block; margin: 0 auto;
+}
+.eyepiece-meta { font-size: 11px; color: #cbd5e1; margin-top: 6px; }
+</style>
 </head>
 <body>
-    <a href="index.html" style="position: fixed; top: 14px; right: 18px; z-index: 9999; background: #0f172a; color: #38bdf8; border: 1px solid #334155; padding: 6px 16px; border-radius: 999px; text-decoration: none; font-size: 0.82rem; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 6px; backdrop-filter: blur(8px); transition: all 0.2s;">← 返回实验大厅</a>
+<div id="canvas-wrap"></div>
 
+<div class="hud-top">
+  <div class="hud-title-card">
+    <h1><span class="hud-badge-3d">3D 显微</span> 光学显微镜解剖与细胞观察实验室</h1>
+    <div class="hud-sub">教科版小学科学 · 六年级上册《微小世界》</div>
+  </div>
+  <a class="hud-switch-2d" href="virtual_microscope_2d.html" title="对比查看原 2D 版本">🔄 对比 2D 原版</a>
+</div>
 
-  <header>
-    <h1>🔬 光学显微镜标本观察与虚拟调焦（五年级上册·微小世界）</h1>
-    <span class="badge">虚拟目镜调焦拟真 · 纯静态</span>
-  </header>
+<div class="eyepiece-box">
+  <div class="eyepiece-title">🔬 目镜实时视野</div>
+  <canvas id="eyeCanvas" width="180" height="180"></canvas>
+  <div class="eyepiece-meta" id="eyeMeta">洋葱表皮 · 100× · 清晰</div>
+</div>
 
-  <div class="main-grid">
-    <div class="panel">
-      <div class="canvas-box" id="container">
-        <canvas id="microCanvas"></canvas>
-      </div>
-      <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
-        <span>🔍 目镜真实视界视野 (圆形光阑)</span>
-        <span id="focusStatus" class="focus-badge" style="background: rgba(239,68,68,0.2); color: #f87171;">视野模糊 (离焦中)</span>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h2 style="font-size: 1rem; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">⚙️ 显微镜准焦与标本控制</h2>
-      
-      <div class="controls">
-        <!-- 标本选择 -->
-        <div class="control-group">
-          <div class="control-header"><span>选择玻片标本</span></div>
-          <div class="btn-grid">
-            <button id="specOnion" class="active">洋葱表皮细胞</button>
-            <button id="specParamecium">水滴中的草履虫</button>
-          </div>
-        </div>
-
-        <!-- 倍率切换 -->
-        <div class="control-group">
-          <div class="control-header"><span>物镜放大倍率</span></div>
-          <div class="btn-grid">
-            <button id="mag10" class="active">10× 低倍镜 (视野大)</button>
-            <button id="mag40">40× 高倍镜 (细节清)</button>
-          </div>
-        </div>
-
-        <!-- 粗准焦螺旋 -->
-        <div class="control-group">
-          <div class="control-header">
-            <span>🎛️ 粗准焦螺旋 (大幅度调节)</span>
-            <span id="valCoarse" style="font-family: monospace; color: var(--accent);">50</span>
-          </div>
-          <input type="range" id="sliderCoarse" min="0" max="100" value="50" step="1">
-        </div>
-
-        <!-- 细准焦螺旋 -->
-        <div class="control-group">
-          <div class="control-header">
-            <span>⚙️ 细准焦螺旋 (微调清晰度)</span>
-            <span id="valFine" style="font-family: monospace; color: var(--primary);">20</span>
-          </div>
-          <input type="range" id="sliderFine" min="0" max="100" value="20" step="1">
-        </div>
-
-        <div style="font-size: 12px; color: var(--muted); line-height: 1.6; background: #101624; padding: 10px; border-radius: 6px; border-left: 3px solid var(--primary);">
-          📖 <strong>显微镜规范操作法则</strong>：
-          - <strong>对光与调焦</strong>：先用<strong>低倍镜</strong>寻找物像，转动<strong>粗准焦螺旋</strong>使镜筒缓慢上升，看到模糊轮廓后，再微调<strong>细准焦螺旋</strong>直至视野清晰！
-          - <strong>洋葱表皮</strong>：可见排列紧密的砖块状<strong>细胞壁、细胞核（小黑点）和液泡</strong>。
-        </div>
-      </div>
+<aside class="hud-panel">
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🧪 选择玻片标本</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn active" data-spec="onion">🧅 洋葱表皮</button>
+      <button type="button" class="hud-btn" data-spec="leaf">🍃 叶片气孔</button>
+      <button type="button" class="hud-btn full" data-spec="paramecium">🦠 水中草履虫（动态）</button>
     </div>
   </div>
 
-  <script>
-    const canvas = document.getElementById('microCanvas');
-    const ctx = canvas.getContext('2d');
-    const container = document.getElementById('container');
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🔍 物镜倍率与准焦螺旋</span></div>
+    <div class="hud-btn-grid" style="margin-bottom:10px;">
+      <button type="button" class="hud-btn active" data-mag="100">100× 低倍</button>
+      <button type="button" class="hud-btn" data-mag="400">400× 高倍</button>
+    </div>
+    <div class="hud-slider-row">
+      <div class="hud-slider-label"><span>准焦螺旋调焦（清晰度）</span><span class="hud-slider-val" id="valFocus">最佳焦距</span></div>
+      <input type="range" class="hud-slider" id="rngFocus" min="0" max="100" value="50">
+    </div>
+    <div class="hud-btn-grid" style="margin-top:8px;">
+      <button type="button" class="hud-btn emerald" id="btnExplode">💥 拆解显微镜</button>
+      <button type="button" class="hud-btn" id="btnReset">🧲 复位结构</button>
+    </div>
+  </div>
 
-    let specimen = 'onion'; // 'onion' or 'paramecium'
-    let magnification = 10; // 10 or 40
-    let coarseVal = 50;
-    let fineVal = 20;
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>👆 点选结构看名称</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn" data-pick="eyepiece">👁️ 目镜</button>
+      <button type="button" class="hud-btn" data-pick="turret">🔄 物镜转换器</button>
+      <button type="button" class="hud-btn" data-pick="knob">⚙️ 准焦螺旋</button>
+      <button type="button" class="hud-btn" data-pick="stage">📋 载物台</button>
+      <button type="button" class="hud-btn" data-pick="mirror">🪞 反光镜</button>
+      <button type="button" class="hud-btn" data-pick="arm">🦾 镜臂镜座</button>
+    </div>
+  </div>
+</aside>
 
-    // 最佳对焦值设在 coarse=70, fine=50 左右
-    const TARGET_COARSE = 70;
-    const TARGET_FINE = 50;
+<div class="hud-info" id="infoCard">
+  <div class="hud-info-head">
+    <span class="hud-info-title" id="infoTitle">🔬 3D 光学显微镜解剖台</span>
+    <span class="hud-info-tag" id="infoTag">安放-对光-上片-调焦-观察</span>
+  </div>
+  <div class="hud-info-body" id="infoBody">
+    光学显微镜由目镜、镜筒、物镜、准焦螺旋、载物台和反光镜组成。放大倍数 = 目镜倍数 × 物镜倍数。拖动「准焦螺旋」可观察 3D 镜筒升降并把左上角目镜画面调清晰！
+  </div>
+  <div class="hud-info-hint">🖱️ 拖拽 360° 观察显微镜 · 点击「💥 拆解显微镜」查看六大部件立体结构</div>
+</div>
 
-    function resize() {
-      const rect = container.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
-      draw();
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/lab3d-core.js"></script>
+<script>
+(function () {
+  var wrap = document.getElementById("canvas-wrap");
+  var infoTitle = document.getElementById("infoTitle");
+  var infoTag = document.getElementById("infoTag");
+  var infoBody = document.getElementById("infoBody");
+
+  var lab = Lab3D.create(wrap, {
+    bg: 0x0b1120,
+    cameraPos: [4.8, 3.8, 7.6],
+    target: [0.3, 2.2, 0],
+    minDistance: 4.0,
+    maxDistance: 20,
+    ambientIntensity: 0.72,
+    onSelect: function (part) {
+      infoTitle.textContent = part.name;
+      infoTag.textContent = part.tag;
+      infoBody.textContent = part.desc;
     }
-    window.addEventListener('resize', resize);
+  });
+  var scene = lab.scene;
+  scene.add(new THREE.GridHelper(18, 18, 0x1e3a5f, 0x0f172a));
 
-    const sliderCoarse = document.getElementById('sliderCoarse');
-    const sliderFine = document.getElementById('sliderFine');
-    const valCoarse = document.getElementById('valCoarse');
-    const valFine = document.getElementById('valFine');
-    const focusStatus = document.getElementById('focusStatus');
+  var bodyWhite = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.25 });
+  var darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.7 });
+  var chromeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.18, metalness: 0.88 });
+  var accentBlue = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.3 });
 
-    sliderCoarse.addEventListener('input', (e) => {
-      coarseVal = parseFloat(e.target.value);
-      valCoarse.textContent = coarseVal;
-      draw();
-    });
+  // 1. Base & Curved Arm
+  var armGroup = new THREE.Group();
+  var base = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.36, 3.2), darkMetal);
+  base.position.set(0, 0.18, 0.1);
+  armGroup.add(base);
 
-    sliderFine.addEventListener('input', (e) => {
-      fineVal = parseFloat(e.target.value);
-      valFine.textContent = fineVal;
-      draw();
-    });
+  var armCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.35, -1.1),
+    new THREE.Vector3(0, 1.8, -1.45),
+    new THREE.Vector3(0, 3.5, -1.1),
+    new THREE.Vector3(0, 4.15, -0.1)
+  ]);
+  var armTube = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 28, 0.28, 14, false), bodyWhite);
+  armGroup.add(armTube);
+  scene.add(armGroup);
 
-    document.getElementById('specOnion').addEventListener('click', function() {
-      specimen = 'onion';
-      this.className = 'active';
-      document.getElementById('specParamecium').className = '';
-      draw();
-    });
+  lab.registerPart(armGroup, {
+    id: "arm",
+    name: "🦾 镜座与镜臂",
+    tag: "稳固支撑",
+    explodeVec: [0, -0.8, -1.2],
+    desc: "镜座厚重稳定，支撑整个显微镜；镜臂弯曲便于手握。课本规范：搬运显微镜时必须一手握住镜臂、一手托住镜座！"
+  });
 
-    document.getElementById('specParamecium').addEventListener('click', function() {
-      specimen = 'paramecium';
-      this.className = 'active';
-      document.getElementById('specOnion').className = '';
-      draw();
-    });
+  // 2. Mirror (bottom)
+  var mirrorGroup = new THREE.Group();
+  mirrorGroup.position.set(0, 0.92, 0.35);
+  var mirBracket = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.04, 8, 24, Math.PI), chromeMat);
+  mirBracket.rotation.z = Math.PI;
+  mirrorGroup.add(mirBracket);
+  var mirDisk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.48, 0.48, 0.08, 28),
+    new THREE.MeshStandardMaterial({ color: 0x7dd3fc, metalness: 0.92, roughness: 0.08 })
+  );
+  mirDisk.rotation.x = 0.55;
+  mirrorGroup.add(mirDisk);
+  scene.add(mirrorGroup);
 
-    document.getElementById('mag10').addEventListener('click', function() {
-      magnification = 10;
-      this.className = 'active';
-      document.getElementById('mag40').className = '';
-      draw();
-    });
+  lab.registerPart(mirrorGroup, {
+    id: "mirror",
+    name: "🪞 反光镜（对光部件）",
+    tag: "反射光线",
+    explodeVec: [0, -0.6, 1.35],
+    desc: "反光镜一面是平面镜（光线强时用），另一面是凹面镜（光线弱时聚光用）。调节反光镜角度，直到从目镜里看到明亮的圆形视野，这就叫“对光”。"
+  });
 
-    document.getElementById('mag40').addEventListener('click', function() {
-      magnification = 40;
-      this.className = 'active';
-      document.getElementById('mag10').className = '';
-      draw();
-    });
+  // 3. Stage & Glass Slide
+  var stageGroup = new THREE.Group();
+  stageGroup.position.set(0, 2.05, 0.25);
+  var stagePlate = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.16, 2.05), darkMetal);
+  stageGroup.add(stagePlate);
+  // Central light hole glow
+  var holeGlow = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.28, 0.18, 20),
+    new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.75 })
+  );
+  stageGroup.add(holeGlow);
+  // Glass slide + specimen dot
+  var slide = new THREE.Mesh(
+    new THREE.BoxGeometry(1.45, 0.04, 0.52),
+    new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55, roughness: 0.1 })
+  );
+  slide.position.y = 0.11;
+  stageGroup.add(slide);
+  var specDot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 16), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+  specDot.position.y = 0.12;
+  stageGroup.add(specDot);
+  // 2 clips
+  [-0.55, 0.55].forEach(function (x) {
+    var clip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 0.65), chromeMat);
+    clip.position.set(x, 0.14, -0.2);
+    stageGroup.add(clip);
+  });
+  scene.add(stageGroup);
 
-    function getBlurAmount() {
-      const dCoarse = Math.abs(coarseVal - TARGET_COARSE);
-      const dFine = Math.abs(fineVal - TARGET_FINE);
-      // 综合偏离焦距
-      const totalDeviation = dCoarse * 0.8 + dFine * 0.2;
-      return totalDeviation;
-    }
+  lab.registerPart(stageGroup, {
+    id: "stage",
+    name: "📋 载物台与玻片标本",
+    tag: "放置标本",
+    explodeVec: [0, -0.1, 1.45],
+    desc: "载物台用来放置玻璃标本片，中央有通光孔让下方光线穿过标本，两侧压片夹将玻片固定。观察的标本必须薄而透明！"
+  });
 
-    function draw() {
-      const rect = container.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
-      const cx = w / 2;
-      const cy = h / 2;
-      const r = Math.min(w, h) * 0.42;
+  // 4. Focus Knob (on arm)
+  var knobGroup = new THREE.Group();
+  knobGroup.position.set(0, 3.1, -1.18);
+  var knobShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.35, 16), chromeMat);
+  knobShaft.rotation.z = Math.PI / 2;
+  knobGroup.add(knobShaft);
+  [-0.72, 0.72].forEach(function (x) {
+    var wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.22, 24), accentBlue);
+    wheel.rotation.z = Math.PI / 2;
+    wheel.position.x = x;
+    knobGroup.add(wheel);
+  });
+  scene.add(knobGroup);
 
-      ctx.clearRect(0, 0, w, h);
+  lab.registerPart(knobGroup, {
+    id: "knob",
+    name: "⚙️ 准焦螺旋（调焦旋钮）",
+    tag: "升降镜筒",
+    explodeVec: [1.3, 0.3, -0.6],
+    desc: "转动准焦螺旋可精准调节镜筒与玻片标本之间的距离。课本操作口诀：先降低镜筒（眼睛从侧面看物镜防压碎玻片），再眼睛看目镜慢慢抬升镜筒直到图像清晰！"
+  });
 
-      // 计算模糊度
-      const blur = getBlurAmount();
+  // 5. Optical Head Pivot (moves up/down with focus!)
+  var opticalHead = new THREE.Group();
+  opticalHead.position.set(0, 3.85, 0.25);
+  scene.add(opticalHead);
 
-      if (blur < 8) {
-        focusStatus.textContent = '✨ 完美对焦 (清晰像)';
-        focusStatus.style.background = 'rgba(16, 185, 129, 0.2)';
-        focusStatus.style.color = '#34d399';
-      } else if (blur < 22) {
-        focusStatus.textContent = '👀 接近清晰 (微调细准焦螺旋)';
-        focusStatus.style.background = 'rgba(245, 158, 11, 0.2)';
-        focusStatus.style.color = '#f59e0b';
-      } else {
-        focusStatus.textContent = '视野模糊 (离焦中)';
-        focusStatus.style.background = 'rgba(239, 68, 68, 0.2)';
-        focusStatus.style.color = '#f87171';
-      }
+  // Eyepiece & Body Tube
+  var eyepieceGroup = new THREE.Group();
+  var tube = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 1.35, 24), bodyWhite);
+  eyepieceGroup.add(tube);
+  var eyeCap = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.26, 0.55, 24), darkMetal);
+  eyeCap.position.y = 0.92;
+  eyepieceGroup.add(eyeCap);
+  var eyeLens = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.06, 20), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.5, roughness: 0.1 }));
+  eyeLens.position.y = 1.2;
+  eyepieceGroup.add(eyeLens);
+  opticalHead.add(eyepieceGroup);
 
-      // 1. 绘制目镜黑色遮罩与圆形通光孔
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.clip(); // 限制在圆形视野内
+  lab.registerPart(eyepieceGroup, {
+    id: "eyepiece",
+    name: "👁️ 目镜与镜筒（10×）",
+    tag: "二次放大",
+    explodeVec: [0, 1.35, 0.4],
+    desc: "靠近眼睛的凸透镜叫目镜（常用 10×），负责将物镜已经放大的实像再一次放大。总放大倍数 = 目镜倍数 × 物镜倍数！"
+  });
 
-      // 圆形视野亮底 (微黄白光圈)
-      ctx.fillStyle = '#fefce8';
-      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  // 6. Rotating Objective Turret & 2 Objective Lenses
+  var turretGroup = new THREE.Group();
+  turretGroup.position.set(0, -0.78, 0);
+  var disc = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.58, 0.18, 28), darkMetal);
+  turretGroup.add(disc);
+  // 10x objective (shorter, green ring)
+  var obj10 = new THREE.Group();
+  obj10.position.set(0, -0.32, 0.24);
+  obj10.add(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.48, 16), chromeMat));
+  var ring10 = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.08, 16), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+  ring10.position.y = -0.1; obj10.add(ring10);
+  turretGroup.add(obj10);
+  // 40x objective (longer, blue ring)
+  var obj40 = new THREE.Group();
+  obj40.position.set(0, -0.44, -0.24);
+  obj40.add(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.085, 0.72, 16), chromeMat));
+  var ring40 = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.08, 16), new THREE.MeshBasicMaterial({ color: 0x3b82f6 }));
+  ring40.position.y = -0.16; obj40.add(ring40);
+  turretGroup.add(obj40);
+  opticalHead.add(turretGroup);
 
-      // 模拟离焦高斯模糊 (利用 filter)
-      const cssBlur = Math.min(blur * 0.4, 25);
-      ctx.filter = `blur(${cssBlur}px)`;
+  lab.registerPart(turretGroup, {
+    id: "turret",
+    name: "🔄 物镜转换器（10× / 40×）",
+    tag: "核心放大镜头",
+    explodeVec: [0, -0.35, 1.3],
+    desc: "靠近玻片标本的凸透镜叫物镜。镜筒越长，放大倍数越高（40×比10×更长）。切换倍率时只需旋转转换器，就能看到更精细的细胞内部结构！"
+  });
 
-      // 2. 根据选中的标本绘制微观结构
-      if (specimen === 'onion') {
-        drawOnionCells(cx, cy, r);
-      } else {
-        drawParamecium(cx, cy, r);
-      }
+  // Live Eyepiece 2D Canvas Renderer
+  var eyeCanvas = document.getElementById("eyeCanvas");
+  var ectx = eyeCanvas.getContext("2d");
+  var eyeMeta = document.getElementById("eyeMeta");
+  var valFocus = document.getElementById("valFocus");
 
-      ctx.filter = 'none';
-      ctx.restore();
+  var specimen = "onion"; // onion, leaf, paramecium
+  var mag = 100; // 100 or 400
+  var focusVal = 50; // 50 is sharpest
+  var targetTurretRot = 0;
 
-      // 3. 绘制目镜外围金属圆环
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 14;
-      ctx.stroke();
+  function drawEyepiece(elapsed) {
+    var blurPx = Math.abs(focusVal - 50) * 0.16;
+    eyeCanvas.style.filter = blurPx > 0.3 ? ("blur(" + blurPx.toFixed(1) + "px)") : "none";
 
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-    }
+    ectx.clearRect(0, 0, 180, 180);
+    ectx.fillStyle = specimen === "onion" ? "#fef3c7" : (specimen === "leaf" ? "#dcfce7" : "#e0f2fe");
+    ectx.fillRect(0, 0, 180, 180);
 
-    // 绘制洋葱表皮细胞 (砖墙格状)
-    function drawOnionCells(cx, cy, r) {
-      const cellW = magnification === 10 ? 45 : 120;
-      const cellH = magnification === 10 ? 25 : 65;
+    var scale = mag === 400 ? 1.85 : 1.0;
+    ectx.save();
+    ectx.translate(90, 90);
+    ectx.scale(scale, scale);
+    ectx.translate(-90, -90);
 
-      ctx.strokeStyle = 'rgba(100, 116, 139, 0.7)';
-      ctx.lineWidth = magnification === 10 ? 1.5 : 3;
-
-      for (let x = cx - r - 60; x < cx + r + 60; x += cellW) {
-        for (let y = cy - r - 60; y < cy + r + 60; y += cellH) {
-          // 错位砖墙
-          const offsetX = (Math.floor(y / cellH) % 2) * (cellW / 2);
-          const cellX = x + offsetX;
-
-          ctx.strokeRect(cellX, y, cellW, cellH);
-
-          // 细胞核 (小黑点)
-          ctx.fillStyle = 'rgba(71, 85, 105, 0.85)';
-          ctx.beginPath();
-          ctx.arc(cellX + cellW * 0.35, y + cellH * 0.5, magnification === 10 ? 2.5 : 6, 0, Math.PI * 2);
-          ctx.fill();
-
-          // 液泡大浅色椭圆
-          ctx.fillStyle = 'rgba(226, 232, 240, 0.3)';
-          ctx.beginPath();
-          ctx.ellipse(cellX + cellW * 0.6, y + cellH * 0.5, cellW * 0.25, cellH * 0.3, 0, 0, Math.PI * 2);
-          ctx.fill();
+    if (specimen === "onion") {
+      // Brick-like onion epidermal cells with nuclei
+      ectx.strokeStyle = "#b45309";
+      ectx.lineWidth = 1.6;
+      for (var r = 0; r < 6; r++) {
+        for (var c = 0; c < 4; c++) {
+          var x = c * 48 + (r % 2 ? -18 : 0);
+          var y = r * 30 + 4;
+          ectx.strokeRect(x, y, 46, 28);
+          ectx.fillStyle = "rgba(180, 83, 9, 0.55)";
+          ectx.beginPath();
+          ectx.arc(x + 22, y + 14, 3.6, 0, Math.PI * 2);
+          ectx.fill();
         }
       }
+    } else if (specimen === "leaf") {
+      // Chloroplasts & stomata
+      for (var i = 0; i < 16; i++) {
+        var gx = 20 + (i % 4) * 44, gy = 22 + Math.floor(i / 4) * 42;
+        ectx.fillStyle = "#16a34a";
+        ectx.beginPath(); ectx.ellipse(gx, gy, 8, 5, 0.4, 0, Math.PI * 2); ectx.fill();
+      }
+      // Two guard cells forming stoma in center
+      ectx.strokeStyle = "#15803d"; ectx.lineWidth = 3;
+      ectx.fillStyle = "#4ade80";
+      ectx.beginPath(); ectx.ellipse(82, 90, 8, 22, 0.1, 0, Math.PI * 2); ectx.fill(); ectx.stroke();
+      ectx.beginPath(); ectx.ellipse(98, 90, 8, 22, -0.1, 0, Math.PI * 2); ectx.fill(); ectx.stroke();
+      ectx.fillStyle = "#064e3b";
+      ectx.beginPath(); ectx.ellipse(90, 90, 3.5, 13, 0, 0, Math.PI * 2); ectx.fill();
+    } else {
+      // Swimming Paramecium!
+      for (var p = 0; p < 3; p++) {
+        var px = 90 + Math.sin(elapsed * (0.9 + p * 0.3) + p * 2) * 38;
+        var py = 90 + Math.cos(elapsed * (0.7 + p * 0.25) + p) * 34;
+        var ang = Math.atan2(Math.cos(elapsed * 0.7 + p), -Math.sin(elapsed * 0.9 + p));
+        ectx.save();
+        ectx.translate(px, py);
+        ectx.rotate(ang);
+        ectx.fillStyle = "rgba(14, 165, 233, 0.45)";
+        ectx.strokeStyle = "#0369a1"; ectx.lineWidth = 1.6;
+        ectx.beginPath(); ectx.ellipse(0, 0, 18, 7.5, 0, 0, Math.PI * 2); ectx.fill(); ectx.stroke();
+        ectx.fillStyle = "#0284c7";
+        ectx.beginPath(); ectx.arc(-4, 0, 3, 0, Math.PI * 2); ectx.fill();
+        ectx.restore();
+      }
     }
+    ectx.restore();
+  }
 
-    // 绘制水滴中的草履虫 (鞋底形)
-    function drawParamecium(cx, cy, r) {
-      const scale = magnification === 10 ? 0.6 : 1.6;
+  function updateMeta() {
+    var names = { onion: "洋葱表皮", leaf: "叶片气孔", paramecium: "水中草履虫" };
+    var sharp = Math.abs(focusVal - 50) <= 6 ? "清晰" : "模糊(请调焦)";
+    eyeMeta.textContent = names[specimen] + " · " + mag + "× · " + sharp;
+    valFocus.textContent = Math.abs(focusVal - 50) <= 6 ? "最佳焦距 ✓" : ("偏移 " + (focusVal - 50));
+    specDot.material.color.setHex(specimen === "onion" ? 0xf59e0b : (specimen === "leaf" ? 0x22c55e : 0x38bdf8));
+  }
 
-      const bugs = [
-        { x: cx - 40, y: cy - 20, ang: 0.3 },
-        { x: cx + 60, y: cy + 40, ang: -0.6 },
-        { x: cx - 20, y: cy + 80, ang: 1.2 }
-      ];
+  lab.onTick(function (dt, elapsed) {
+    // Rotate objective turret smoothly
+    turretGroup.rotation.y += (targetTurretRot - turretGroup.rotation.y) * Math.min(1, dt * 8);
+    // Physically move optical head up/down with focus slider
+    var targetY = 3.85 + (focusVal - 50) * 0.008;
+    opticalHead.position.y += (targetY - opticalHead.position.y) * Math.min(1, dt * 10);
+    // Rotate focus knob
+    knobGroup.rotation.x = (focusVal - 50) * 0.06;
+    drawEyepiece(elapsed);
+  });
 
-      bugs.forEach(b => {
-        ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.rotate(b.ang);
-        ctx.scale(scale, scale);
+  document.querySelectorAll("[data-spec]").forEach(function (btn) {
+    btn.onclick = function () {
+      specimen = btn.dataset.spec;
+      document.querySelectorAll("[data-spec]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+      updateMeta();
+    };
+  });
+  document.querySelectorAll("[data-mag]").forEach(function (btn) {
+    btn.onclick = function () {
+      mag = parseInt(btn.dataset.mag, 10);
+      targetTurretRot = mag === 400 ? Math.PI : 0;
+      document.querySelectorAll("[data-mag]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+      updateMeta();
+    };
+  });
+  document.getElementById("rngFocus").oninput = function () {
+    focusVal = parseInt(this.value, 10);
+    updateMeta();
+  };
+  document.getElementById("btnExplode").onclick = function () { lab.setExplode(1); };
+  document.getElementById("btnReset").onclick = function () {
+    lab.setExplode(0);
+    lab.flyTo([4.8, 3.8, 7.6], [0.3, 2.2, 0]);
+  };
+  document.querySelectorAll("[data-pick]").forEach(function (btn) {
+    btn.onclick = function () { lab.selectById(btn.dataset.pick); };
+  });
 
-        // 鞋底状身体
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 50, 20, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.5)';
-        ctx.fill();
-        ctx.strokeStyle = '#475569';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        // 纤毛 (外围小毛刺)
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 1;
-        for (let a = 0; a < Math.PI * 2; a += 0.2) {
-          const px = 50 * Math.cos(a);
-          const py = 20 * Math.sin(a);
-          ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.lineTo(px + 4 * Math.cos(a), py + 4 * Math.sin(a));
-          ctx.stroke();
-        }
-
-        // 大核与小核
-        ctx.fillStyle = '#334155';
-        ctx.beginPath();
-        ctx.arc(0, 0, 5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-      });
-    }
-
-    resize();
-  </script>
+  updateMeta();
+})();
+</script>
 </body>
 </html>

@@ -1,718 +1,532 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>小学科学探究微仿真：虚拟电路沙盒（四年级下册·电路）</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card-bg: #1e293b;
-      --border: #334155;
-      --primary: #38bdf8;
-      --accent: #f59e0b;
-      --danger: #ef4444;
-      --success: #10b981;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding: 16px;
-    }
-    header {
-      max-width: 1200px;
-      margin: 0 auto 16px auto;
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-    }
-    .badge {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--primary);
-      padding: 4px 10px;
-      border-radius: 9999px;
-      font-size: 13px;
-      font-weight: 600;
-      border: 1px solid rgba(56, 189, 248, 0.3);
-    }
-    h1 { font-size: 1.25rem; font-weight: 700; }
-    .main-grid {
-      max-width: 1200px;
-      margin: 0 auto;
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 16px;
-      flex: 1;
-    }
-    @media (max-width: 900px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-    }
-    .canvas-container {
-      position: relative;
-      flex: 1;
-      min-height: 440px;
-      background: radial-gradient(circle at center, #1e293b 0%, #0b0f19 100%);
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid #283548;
-    }
-    canvas { width: 100%; height: 100%; display: block; }
-    
-    .status-banner {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      background: #151e2e;
-      border: 1px solid var(--border);
-    }
-    .status-banner.normal { color: var(--muted); }
-    .status-banner.lit { background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
-    .status-banner.short { background: rgba(239, 68, 68, 0.2); color: #f87171; border-color: #ef4444; }
-
-    .controls { display: flex; flex-direction: column; gap: 14px; }
-    .control-group {
-      background: #151e2e;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #233147;
-    }
-    .control-header {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .btn-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    button {
-      background: #2563eb;
-      color: white;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    button:hover { background: #1d4ed8; }
-    button.active {
-      background: var(--primary);
-      color: #0b0f19;
-    }
-    button.danger { background: #dc2626; }
-    button.danger:hover { background: #b91c1c; }
-    button.toggle-switch {
-      background: #10b981;
-      padding: 12px;
-      font-size: 15px;
-      grid-column: span 2;
-    }
-    button.toggle-switch.off {
-      background: #475569;
-    }
-    
-    .test-materials {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .mat-btn {
-      background: #1e293b;
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 12px;
-      padding: 6px;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    .mat-btn.selected {
-      border-color: var(--primary);
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--primary);
-    }
-    .guide-box {
-      font-size: 12px;
-      line-height: 1.6;
-      color: var(--muted);
-      background: #151e2e;
-      padding: 10px;
-      border-radius: 6px;
-      border-left: 3px solid var(--primary);
-      margin-top: 8px;
-    }
-    .guide-box strong { color: var(--text); }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 闭合回路与电路沙盒实验室 · 小学科学</title>
+<link rel="stylesheet" href="lib/lab3d.css">
 </head>
 <body>
-    <a href="index.html" style="position: fixed; top: 14px; right: 18px; z-index: 9999; background: #0f172a; color: #38bdf8; border: 1px solid #334155; padding: 6px 16px; border-radius: 999px; text-decoration: none; font-size: 0.82rem; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 6px; backdrop-filter: blur(8px); transition: all 0.2s;">← 返回实验大厅</a>
+<div id="canvas-wrap"></div>
 
+<div class="hud-top">
+  <div class="hud-title-card">
+    <h1><span class="hud-badge-3d">3D 电路</span> 闭合回路与串并联电路实验室</h1>
+    <div class="hud-sub">教科版小学科学 · 四年级下册《电路》核心实验</div>
+  </div>
+  <a class="hud-switch-2d" href="circuit_sandbox_2d.html" title="对比查看原 2D 版本">🔄 对比 2D 原版</a>
+</div>
 
-  <header>
-    <h1>💡 闭合回路与串并联虚拟电路沙盒（四年级下册·电路）</h1>
-    <span class="badge">虚拟实验沙盒 · 纯静态</span>
-  </header>
-
-  <div class="main-grid">
-    <!-- 画布区 -->
-    <div class="panel">
-      <div class="canvas-container" id="container">
-        <canvas id="circuitCanvas"></canvas>
-      </div>
-      <div class="status-banner normal" id="statusBanner">
-        <span id="statusIcon">⚪</span>
-        <span id="statusText">开关处于断开状态，电路为开路（断路）。</span>
-      </div>
-    </div>
-
-    <!-- 控制面板 -->
-    <div class="panel">
-      <h2 style="font-size: 1rem; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">⚙️ 电路元器件装配</h2>
-      
-      <div class="controls">
-        <!-- 开关控制 -->
-        <button id="btnSwitch" class="toggle-switch off">🔴 刀闸开关：【已断开】点击闭合</button>
-
-        <!-- 电路模式 -->
-        <div class="control-group">
-          <div class="control-header">
-            <span>🔌 电路连接模式</span>
-          </div>
-          <div class="btn-grid">
-            <button id="modeSimple" class="active">基础单回路</button>
-            <button id="modeSeries">串联 2 节电池</button>
-            <button id="modeTwoBulbs">串联 2 个灯泡</button>
-            <button id="modeShort" class="danger">模拟短路连接</button>
-          </div>
-        </div>
-
-        <!-- 导体与绝缘体测试 -->
-        <div class="control-group">
-          <div class="control-header">
-            <span>🧪 接入电路检测器测试棒</span>
-            <span id="materialType" style="color: var(--success); font-weight: bold;">金属铜导线 (导体)</span>
-          </div>
-          <div class="test-materials">
-            <button class="mat-btn selected" data-mat="copper" data-cond="true">金属铜导线</button>
-            <button class="mat-btn" data-mat="iron" data-cond="true">铁钉 (金属)</button>
-            <button class="mat-btn" data-mat="pencil" data-cond="true">铅笔芯 (石墨)</button>
-            <button class="mat-btn" data-mat="plastic" data-cond="false">塑料尺 (塑料)</button>
-            <button class="mat-btn" data-mat="wood" data-cond="false">干燥木条</button>
-            <button class="mat-btn" data-mat="eraser" data-cond="false">橡皮擦 (橡胶)</button>
-          </div>
-        </div>
-
-        <div class="guide-box">
-          📖 <strong>科学概念与安全警示</strong>：
-          - <strong>闭合回路</strong>：电流从电池正极流出，通过导线、开关和小灯泡，回到负极；
-          - <strong>短路危险</strong>：导线不经过用电器直接连通正负极，会产生极高瞬时电流使导线发烫，造成火灾或烧毁电池！
-        </div>
-
-      </div>
+<aside class="hud-panel">
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🔌 电路连接模式</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn active" id="btnSingle">💡 简单回路</button>
+      <button type="button" class="hud-btn" id="btnSeries">⛓️ 串联双灯</button>
+      <button type="button" class="hud-btn" id="btnParallel">🔀 并联双灯</button>
+      <button type="button" class="hud-btn" id="btnShort">⚡ 短路警示</button>
     </div>
   </div>
 
-  <script>
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🎛️ 开关与电源控制</span></div>
+    <div class="hud-btn-grid" style="margin-bottom:10px;">
+      <button type="button" class="hud-btn emerald" id="btnSwitch">🟢 开关: 闭合</button>
+      <button type="button" class="hud-btn" id="btnExplode">💥 拆解元件</button>
+    </div>
+    <div class="hud-slider-row">
+      <div class="hud-slider-label"><span>电池电压（干电池节数）</span><span class="hud-slider-val" id="valVolt">3.0V (2节)</span></div>
+      <input type="range" class="hud-slider" id="rngVolt" min="1" max="3" step="1" value="2">
+    </div>
+  </div>
 
-    // === 原生 Web Audio 纯代码合成音效引擎 (零外部文件) ===
-    const Sound = {
-      ctx: null,
-      enabled: true,
-      init() {
-        if (!this.ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) this.ctx = new AudioContext();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-      },
-      // 清脆滴答声 (钟表/过零点)
-      tick() {
-        if (!this.enabled || !this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(1200, this.ctx.currentTime);
-        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.04);
-      },
-      // 成功提示音 (双音铜铃)
-      success() {
-        if (!this.enabled || !this.ctx) return;
-        [523.25, 659.25, 783.99].forEach((freq, idx) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + idx * 0.08);
-          gain.gain.setValueAtTime(0.12, this.ctx.currentTime + idx * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.08 + 0.35);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(this.ctx.currentTime + idx * 0.08);
-          osc.stop(this.ctx.currentTime + idx * 0.08 + 0.35);
-        });
-      },
-      // 金属碰撞/咔哒声 (开关/吸附/挂钩)
-      clack() {
-        if (!this.enabled || !this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(400, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(80, this.ctx.currentTime + 0.05);
-        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.05);
-      },
-      // 水花落水声 (浮力/入水)
-      plop() {
-        if (!this.enabled || !this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(600, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(220, this.ctx.currentTime + 0.12);
-        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.12);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.12);
-      },
-      // 警报声 (短路/沉没)
-      alarm() {
-        if (!this.enabled || !this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(880, this.ctx.currentTime);
-        osc.frequency.linearRampToValueAtTime(440, this.ctx.currentTime + 0.2);
-        gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.2);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.2);
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🧪 导体与绝缘体测试物</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn active" data-mat="wire">🔌 铜导线</button>
+      <button type="button" class="hud-btn" data-mat="key">🗝️ 铜钥匙</button>
+      <button type="button" class="hud-btn" data-mat="eraser">🧽 橡皮擦</button>
+      <button type="button" class="hud-btn" data-mat="ruler">📏 塑料尺</button>
+    </div>
+  </div>
+
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>📊 实时电路状态</span></div>
+    <div class="hud-stat-grid">
+      <div class="hud-stat"><div class="hud-stat-k">回路状态</div><div class="hud-stat-v" id="stCircuit" style="color:#34d399;">通路 (正常)</div></div>
+      <div class="hud-stat"><div class="hud-stat-k">灯泡亮度</div><div class="hud-stat-v" id="stBright" style="color:#facc15;">明亮</div></div>
+    </div>
+  </div>
+
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>👆 点选元件看原理</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn" data-pick="battery">🔋 干电池</button>
+      <button type="button" class="hud-btn" data-pick="switch">🎚️ 闸刀开关</button>
+      <button type="button" class="hud-btn" data-pick="bulb1">💡 小灯泡</button>
+      <button type="button" class="hud-btn" data-pick="tester">🧪 测试夹</button>
+    </div>
+  </div>
+</aside>
+
+<div class="hud-info" id="infoCard">
+  <div class="hud-info-head">
+    <span class="hud-info-title" id="infoTitle">⚡ 3D 闭合回路实验室</span>
+    <span class="hud-info-tag" id="infoTag">四年级下册</span>
+  </div>
+  <div class="hud-info-body" id="infoBody">
+    电流从电池正极（+）出发，依次经过导线、闭合的开关、导体测试物和小灯泡灯丝，最后流回电池负极（-），形成完整的闭合回路，小灯泡就会发光！切换上方模式对比串联、并联与短路现象。
+  </div>
+  <div class="hud-info-hint">🖱️ 拖拽 360° 观察立体电路台 · 点击开关刀闸可控制通断 · 切换测试物检验导体与绝缘体</div>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/lab3d-core.js"></script>
+<script>
+(function () {
+  var wrap = document.getElementById("canvas-wrap");
+  var infoTitle = document.getElementById("infoTitle");
+  var infoTag = document.getElementById("infoTag");
+  var infoBody = document.getElementById("infoBody");
+
+  var lab = Lab3D.create(wrap, {
+    bg: 0x0b1220,
+    cameraPos: [0.8, 6.2, 8.8],
+    target: [0.5, 0.3, 0],
+    minDistance: 4.0,
+    maxDistance: 22,
+    ambientIntensity: 0.65,
+    onSelect: function (part) {
+      infoTitle.textContent = part.name;
+      infoTag.textContent = part.tag;
+      infoBody.textContent = part.desc;
+    }
+  });
+  var scene = lab.scene;
+
+  // Lab desk board
+  var board = new THREE.Mesh(
+    new THREE.BoxGeometry(9.2, 0.28, 6.2),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.15 })
+  );
+  board.position.set(0, -0.14, 0);
+  board.receiveShadow = true;
+  scene.add(board);
+
+  var grid = new THREE.GridHelper(22, 22, 0x1e3a5f, 0x0f172a);
+  grid.position.y = -0.3;
+  scene.add(grid);
+
+  var brassMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8, roughness: 0.25 });
+  var baseMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.2 });
+
+  // 1. Battery Pack (left-back)
+  var batteryGroup = new THREE.Group();
+  batteryGroup.position.set(-2.9, 0, -1.2);
+  var batHolder = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.25, 1.35), baseMat);
+  batHolder.position.y = 0.125;
+  batteryGroup.add(batHolder);
+
+  var batBodyMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.35, metalness: 0.25 });
+  var batBody = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.65, 28), batBodyMat);
+  batBody.rotation.z = Math.PI / 2;
+  batBody.position.set(0, 0.58, 0);
+  batteryGroup.add(batBody);
+
+  // Positive cap (+, red ring + brass nub)
+  var posRing = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.24, 28), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 }));
+  posRing.rotation.z = Math.PI / 2;
+  posRing.position.set(0.72, 0.58, 0);
+  batteryGroup.add(posRing);
+  var posCap = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.18, 18), brassMat);
+  posCap.rotation.z = Math.PI / 2;
+  posCap.position.set(0.92, 0.58, 0);
+  batteryGroup.add(posCap);
+
+  // Negative cap (-)
+  var negCap = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.14, 28), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 }));
+  negCap.rotation.z = Math.PI / 2;
+  negCap.position.set(-0.86, 0.58, 0);
+  batteryGroup.add(negCap);
+
+  // Short-circuit warning halo around battery
+  var warnLight = new THREE.PointLight(0xef4444, 0, 6);
+  warnLight.position.set(0, 1.1, 0);
+  batteryGroup.add(warnLight);
+  scene.add(batteryGroup);
+
+  lab.registerPart(batteryGroup, {
+    id: "battery",
+    name: "🔋 干电池电源（1.5V/节）",
+    tag: "能量来源",
+    explodeVec: [-1.2, 0.9, -0.6],
+    desc: "电池是一种便携电源，凸起铜帽一端是正极（+），扁平锌壳一端是负极（-）。千万不能用导线直接把正负极连起来，否则会发生“短路”，电池会瞬间发烫甚至损坏！"
+  });
+
+  // 2. Knife Switch (front-left)
+  var switchGroup = new THREE.Group();
+  switchGroup.position.set(-1.2, 0, 1.75);
+  var swBase = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.24, 0.95), baseMat);
+  swBase.position.y = 0.12;
+  switchGroup.add(swBase);
+
+  var postL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.45, 16), brassMat);
+  postL.position.set(-0.55, 0.36, 0);
+  switchGroup.add(postL);
+  var postR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.45, 16), brassMat);
+  postR.position.set(0.55, 0.36, 0);
+  switchGroup.add(postR);
+
+  // Hinged knife blade pivot
+  var bladePivot = new THREE.Group();
+  bladePivot.position.set(-0.55, 0.52, 0);
+  var blade = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.08, 0.18), brassMat);
+  blade.position.set(0.58, 0, 0);
+  bladePivot.add(blade);
+  var handle = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.36, 14), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 }));
+  handle.rotation.z = Math.PI / 2;
+  handle.position.set(1.28, 0.08, 0);
+  bladePivot.add(handle);
+  switchGroup.add(bladePivot);
+  scene.add(switchGroup);
+
+  lab.registerPart(switchGroup, {
+    id: "switch",
+    name: "🎚️ 闸刀开关",
+    tag: "通断控制器",
+    explodeVec: [-0.5, 0.85, 1.1],
+    desc: "开关由导体（铜刀闸、接线柱）和绝缘体（塑料底座、红色绝缘手柄）共同组成。闭合时金属片接通回路；断开时空气隔断电流，小灯泡熄灭。"
+  });
+
+  // 3. Conductor / Insulator Tester Slot (front-right)
+  var testerGroup = new THREE.Group();
+  testerGroup.position.set(2.1, 0, 1.75);
+  var tBase = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.22, 0.95), baseMat);
+  tBase.position.y = 0.11;
+  testerGroup.add(tBase);
+  [-0.65, 0.65].forEach(function (x) {
+    var clip = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.42, 0.24), brassMat);
+    clip.position.set(x, 0.36, 0);
+    testerGroup.add(clip);
+  });
+  var specimenMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11, 0.11, 1.35, 16),
+    new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.25 })
+  );
+  specimenMesh.rotation.z = Math.PI / 2;
+  specimenMesh.position.set(0, 0.44, 0);
+  testerGroup.add(specimenMesh);
+  scene.add(testerGroup);
+
+  lab.registerPart(testerGroup, {
+    id: "tester",
+    name: "🧪 导体与绝缘体测试夹",
+    tag: "材料导电检测",
+    explodeVec: [0.9, 0.85, 1.1],
+    desc: "容易让电流通过的物体叫导体（如铜导线、铜钥匙、铅笔芯）；不容易让电流通过的物体叫绝缘体（如橡皮擦、塑料尺、干木头）。更换右侧测试物即可验证！"
+  });
+
+  // 4. Two 3D Light Bulbs (L1 center-back, L2 right-back)
+  function createBulb(x, z, id, name, expVec) {
+    var g = new THREE.Group();
+    g.position.set(x, 0, z);
+    var holder = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.28, 28), baseMat);
+    holder.position.y = 0.14;
+    g.add(holder);
+
+    var socket = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.42, 24), brassMat);
+    socket.position.y = 0.48;
+    g.add(socket);
+
+    var glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf8fafc, transparent: true, opacity: 0.38, roughness: 0.08, metalness: 0.05, clearcoat: 1.0
+    });
+    var glass = new THREE.Mesh(new THREE.SphereGeometry(0.56, 28, 28), glassMat);
+    glass.position.y = 1.12;
+    g.add(glass);
+
+    // Filament inside
+    var filMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
+    var filCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.12, 0.72, 0),
+      new THREE.Vector3(-0.08, 1.15, 0),
+      new THREE.Vector3(0, 1.24, 0),
+      new THREE.Vector3(0.08, 1.15, 0),
+      new THREE.Vector3(0.12, 0.72, 0)
+    ]);
+    var filament = new THREE.Mesh(new THREE.TubeGeometry(filCurve, 16, 0.025, 8, false), filMat);
+    g.add(filament);
+
+    var glowSphereMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0, depthWrite: false });
+    var glowSphere = new THREE.Mesh(new THREE.SphereGeometry(0.88, 20, 20), glowSphereMat);
+    glowSphere.position.y = 1.12;
+    g.add(glowSphere);
+
+    var ptLight = new THREE.PointLight(0xfde047, 0, 7.5);
+    ptLight.position.set(0, 1.25, 0);
+    g.add(ptLight);
+
+    scene.add(g);
+    lab.registerPart(g, {
+      id: id,
+      name: name,
+      tag: "用电器（电能→光能）",
+      explodeVec: expVec,
+      desc: "小灯泡由玻璃泡、灯丝、金属架和两个连接点（侧面螺纹 + 底部锡点）组成。只有电流从其中一个连接点流入、经过钨丝发光、再从另一个连接点流出，灯泡才会亮！"
+    });
+    return { group: g, filMat: filMat, glowMat: glowSphereMat, light: ptLight, glassMat: glassMat };
+  }
+
+  var bulb1 = createBulb(0.65, -1.2, "bulb1", "💡 小灯泡 L1", [0.2, 1.25, -0.8]);
+  var bulb2 = createBulb(2.85, -1.2, "bulb2", "💡 小灯泡 L2", [1.3, 1.25, -0.8]);
+
+  // 5. Dynamic Wires + Flowing Current Particles
+  var wireGroup = new THREE.Group();
+  scene.add(wireGroup);
+
+  var currentDots = [];
+  var dotGeo = new THREE.SphereGeometry(0.07, 10, 10);
+  var activeCurves = [];
+
+  function addWire(pts, colorHex) {
+    var curve = new THREE.CatmullRomCurve3(pts.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); }));
+    var tube = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 24, 0.048, 8, false),
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45 })
+    );
+    wireGroup.add(tube);
+    activeCurves.push(curve);
+  }
+
+  // State
+  var circuitMode = "single"; // single, series, parallel, short
+  var switchClosed = true;
+  var voltageCells = 2; // 1..3
+  var testMaterial = "wire"; // wire, key, eraser, ruler
+
+  var MATERIALS = {
+    wire:   { cond: true,  color: 0xd97706, label: "铜导线（良导体）" },
+    key:    { cond: true,  color: 0xfbbf24, label: "铜钥匙（金属导体）" },
+    eraser: { cond: false, color: 0xf472b6, label: "橡皮擦（绝缘体）" },
+    ruler:  { cond: false, color: 0x38bdf8, label: "塑料尺（绝缘体）" }
+  };
+
+  var stCircuit = document.getElementById("stCircuit");
+  var stBright = document.getElementById("stBright");
+  var valVolt = document.getElementById("valVolt");
+  var btnSwitch = document.getElementById("btnSwitch");
+
+  function rebuildCircuit() {
+    // Clear wires & dots
+    while (wireGroup.children.length) {
+      var c = wireGroup.children[0];
+      if (c.geometry) c.geometry.dispose();
+      if (c.material) c.material.dispose();
+      wireGroup.remove(c);
+    }
+    currentDots.forEach(function (d) { scene.remove(d.mesh); });
+    currentDots = [];
+    activeCurves = [];
+
+    bulb2.group.visible = (circuitMode === "series" || circuitMode === "parallel");
+
+    // Wire topology
+    if (circuitMode === "single") {
+      addWire([[-2.0, 0.55, -1.2], [-0.7, 0.3, -1.2], [0.1, 0.35, -1.2]], 0xef4444); // Bat+ -> L1
+      addWire([[1.2, 0.35, -1.2], [2.75, 0.25, -0.2], [2.75, 0.38, 1.75]], 0xf59e0b); // L1 -> Tester
+      addWire([[1.45, 0.38, 1.75], [0.4, 0.25, 1.75], [-0.65, 0.38, 1.75]], 0x38bdf8); // Tester -> Switch
+      addWire([[-1.75, 0.38, 1.75], [-3.75, 0.25, 1.2], [-3.75, 0.55, -1.2]], 0x3b82f6); // Switch -> Bat-
+    } else if (circuitMode === "series") {
+      addWire([[-2.0, 0.55, -1.2], [-0.7, 0.3, -1.2], [0.1, 0.35, -1.2]], 0xef4444); // Bat+ -> L1
+      addWire([[1.2, 0.35, -1.2], [1.75, 0.3, -1.2], [2.3, 0.35, -1.2]], 0xf97316); // L1 -> L2
+      addWire([[3.4, 0.35, -1.2], [3.5, 0.25, 0.4], [2.75, 0.38, 1.75]], 0xf59e0b); // L2 -> Tester
+      addWire([[1.45, 0.38, 1.75], [0.4, 0.25, 1.75], [-0.65, 0.38, 1.75]], 0x38bdf8); // Tester -> Switch
+      addWire([[-1.75, 0.38, 1.75], [-3.75, 0.25, 1.2], [-3.75, 0.55, -1.2]], 0x3b82f6); // Switch -> Bat-
+    } else if (circuitMode === "parallel") {
+      addWire([[-2.0, 0.55, -1.2], [-0.7, 0.3, -1.2], [0.1, 0.35, -1.2]], 0xef4444); // Bat+ -> L1
+      addWire([[-0.7, 0.3, -1.2], [0.65, 0.3, -2.35], [2.3, 0.35, -1.2]], 0xef4444); // Branch -> L2
+      addWire([[1.2, 0.35, -1.2], [2.2, 0.25, 0.3], [2.75, 0.38, 1.75]], 0xf59e0b); // L1 -> Tester
+      addWire([[3.4, 0.35, -1.2], [3.5, 0.25, 0.4], [2.75, 0.38, 1.75]], 0xf59e0b); // L2 -> Tester
+      addWire([[1.45, 0.38, 1.75], [0.4, 0.25, 1.75], [-0.65, 0.38, 1.75]], 0x38bdf8); // Tester -> Switch
+      addWire([[-1.75, 0.38, 1.75], [-3.75, 0.25, 1.2], [-3.75, 0.55, -1.2]], 0x3b82f6); // Switch -> Bat-
+    } else if (circuitMode === "short") {
+      // Direct wire shorting + and - across the front
+      addWire([[-2.0, 0.55, -1.2], [-1.5, 0.45, 0.2], [-2.9, 0.45, 0.4], [-3.75, 0.55, -1.2]], 0xef4444);
+    }
+
+    // Spawn flowing current dots on active curves
+    activeCurves.forEach(function (curve) {
+      for (var i = 0; i < 6; i++) {
+        var dm = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+        scene.add(dm);
+        currentDots.push({ mesh: dm, curve: curve, t: i / 6 });
       }
+    });
+
+    updateElectricState();
+  }
+
+  function setBulbGlow(bulb, power) {
+    if (power <= 0.01) {
+      bulb.filMat.color.setHex(0x64748b);
+      bulb.glowMat.opacity = 0;
+      bulb.light.intensity = 0;
+      bulb.glassMat.color.setHex(0xf8fafc);
+    } else {
+      bulb.filMat.color.setHex(0xfef08a);
+      bulb.glowMat.opacity = Math.min(0.62, power * 0.32);
+      bulb.light.intensity = power * 2.2;
+      bulb.glassMat.color.setHex(0xfef9c3);
+    }
+  }
+
+  var currentSpeed = 0;
+  function updateElectricState() {
+    var matInfo = MATERIALS[testMaterial];
+    specimenMesh.material.color.setHex(matInfo.color);
+
+    var isShort = (circuitMode === "short");
+    var conducting = !isShort && switchClosed && matInfo.cond;
+
+    if (isShort) {
+      setBulbGlow(bulb1, 0);
+      setBulbGlow(bulb2, 0);
+      warnLight.intensity = 3.2;
+      currentSpeed = 1.9;
+      stCircuit.textContent = "⚠️ 短路危险！";
+      stCircuit.style.color = "#ef4444";
+      stBright.textContent = "灯泡不亮";
+      stBright.style.color = "#94a3b8";
+      infoTitle.textContent = "⚠️ 危险：电源短路！";
+      infoTag.textContent = "安全警示";
+      infoBody.textContent = "导线不经过任何用电器，直接把电池正极和负极连在一起！瞬间产生极大电流，电池会迅速发烫甚至引发危险，而小灯泡完全不亮。做实验时严禁短路！";
+    } else if (!switchClosed) {
+      setBulbGlow(bulb1, 0);
+      setBulbGlow(bulb2, 0);
+      warnLight.intensity = 0;
+      currentSpeed = 0;
+      stCircuit.textContent = "断路（开关断开）";
+      stCircuit.style.color = "#94a3b8";
+      stBright.textContent = "熄灭";
+      stBright.style.color = "#94a3b8";
+    } else if (!matInfo.cond) {
+      setBulbGlow(bulb1, 0);
+      setBulbGlow(bulb2, 0);
+      warnLight.intensity = 0;
+      currentSpeed = 0;
+      stCircuit.textContent = "断路（绝缘体）";
+      stCircuit.style.color = "#f97316";
+      stBright.textContent = "熄灭";
+      stBright.style.color = "#94a3b8";
+      infoTitle.textContent = "🚫 绝缘体阻断电流：" + matInfo.label;
+      infoTag.textContent = "绝缘体";
+      infoBody.textContent = matInfo.label + "内部几乎没有自由移动的电荷，电流无法通过，因此回路断开，小灯泡不亮。";
+    } else {
+      warnLight.intensity = 0;
+      var vFactor = voltageCells / 2; // 0.5, 1.0, 1.5
+      if (circuitMode === "single") {
+        setBulbGlow(bulb1, vFactor * 1.15);
+        setBulbGlow(bulb2, 0);
+        currentSpeed = 0.55 * vFactor;
+        stBright.textContent = voltageCells === 1 ? "微亮" : (voltageCells === 2 ? "明亮" : "极亮");
+      } else if (circuitMode === "series") {
+        // Series shares voltage -> dimmer!
+        setBulbGlow(bulb1, vFactor * 0.52);
+        setBulbGlow(bulb2, vFactor * 0.52);
+        currentSpeed = 0.34 * vFactor;
+        stBright.textContent = "双灯偏暗（分压）";
+      } else if (circuitMode === "parallel") {
+        // Parallel each gets full voltage -> both bright!
+        setBulbGlow(bulb1, vFactor * 1.15);
+        setBulbGlow(bulb2, vFactor * 1.15);
+        currentSpeed = 0.72 * vFactor;
+        stBright.textContent = "双灯全亮（独立）";
+      }
+      stCircuit.textContent = "通路（正常）";
+      stCircuit.style.color = "#34d399";
+      stBright.style.color = "#facc15";
+    }
+  }
+
+  lab.onTick(function (dt, elapsed) {
+    // Smooth switch blade rotation
+    var targetRot = switchClosed ? 0 : 0.72;
+    bladePivot.rotation.z += (targetRot - bladePivot.rotation.z) * Math.min(1, dt * 10);
+
+    // Hide wires/dots when exploded
+    var assembled = lab.getExplode() < 0.15;
+    wireGroup.visible = assembled;
+
+    // Pulse warning light on short circuit
+    if (circuitMode === "short") {
+      warnLight.intensity = 2.2 + Math.sin(elapsed * 14) * 1.4;
+    }
+
+    currentDots.forEach(function (d) {
+      d.mesh.visible = assembled && currentSpeed > 0;
+      if (!d.mesh.visible) return;
+      d.t = (d.t + dt * currentSpeed) % 1;
+      d.curve.getPointAt(d.t, d.mesh.position);
+      d.mesh.material.color.setHex(circuitMode === "short" ? 0xef4444 : 0xfde047);
+    });
+  });
+
+  // UI bindings
+  function setModeBtn(id) {
+    ["btnSingle", "btnSeries", "btnParallel", "btnShort"].forEach(function (k) {
+      document.getElementById(k).classList.toggle("active", k === id);
+    });
+  }
+  document.getElementById("btnSingle").onclick = function () { circuitMode = "single"; setModeBtn("btnSingle"); rebuildCircuit(); };
+  document.getElementById("btnSeries").onclick = function () {
+    circuitMode = "series"; setModeBtn("btnSeries"); rebuildCircuit();
+    infoTitle.textContent = "⛓️ 串联电路特点";
+    infoTag.textContent = "单一路径";
+    infoBody.textContent = "两个小灯泡首尾相连在同一条回路上，电流只有一条路径。电池电压被两个灯泡平分，所以亮度比单灯暗；且任意一个灯泡坏了，另一个也会熄灭。";
+  };
+  document.getElementById("btnParallel").onclick = function () {
+    circuitMode = "parallel"; setModeBtn("btnParallel"); rebuildCircuit();
+    infoTitle.textContent = "🔀 并联电路特点";
+    infoTag.textContent = "多条支路";
+    infoBody.textContent = "两个小灯泡分别接在两条独立支路上，每个灯泡都能获得完整的电池电压，所以两盏灯都和单灯一样明亮！家里的照明灯都是并联的。";
+  };
+  document.getElementById("btnShort").onclick = function () { circuitMode = "short"; setModeBtn("btnShort"); rebuildCircuit(); };
+
+  btnSwitch.onclick = function () {
+    switchClosed = !switchClosed;
+    btnSwitch.textContent = switchClosed ? "🟢 开关: 闭合" : "🔴 开关: 断开";
+    btnSwitch.classList.toggle("emerald", switchClosed);
+    updateElectricState();
+  };
+
+  var exploded = false;
+  document.getElementById("btnExplode").onclick = function () {
+    exploded = !exploded;
+    lab.setExplode(exploded ? 1 : 0);
+    this.textContent = exploded ? "🧲 复位电路" : "💥 拆解元件";
+  };
+
+  document.getElementById("rngVolt").oninput = function () {
+    voltageCells = parseInt(this.value, 10);
+    valVolt.textContent = (voltageCells * 1.5).toFixed(1) + "V (" + voltageCells + "节)";
+    updateElectricState();
+  };
+
+  document.querySelectorAll("[data-mat]").forEach(function (btn) {
+    btn.onclick = function () {
+      testMaterial = btn.dataset.mat;
+      document.querySelectorAll("[data-mat]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+      updateElectricState();
     };
-    window.addEventListener('click', () => Sound.init(), { once: true });
+  });
 
+  document.querySelectorAll("[data-pick]").forEach(function (btn) {
+    btn.onclick = function () { lab.selectById(btn.dataset.pick); };
+  });
 
-    const canvas = document.getElementById('circuitCanvas');
-    const ctx = canvas.getContext('2d');
-    const container = document.getElementById('container');
-
-    // 状态定义
-    let switchClosed = false;
-    let circuitMode = 'simple'; // 'simple', 'series', 'twoBulbs', 'short'
-    let currentMaterial = { name: '金属铜导线', isConductor: true };
-    let electronOffset = 0;
-
-    function resize() {
-      const rect = container.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    // DOM 控制
-    const btnSwitch = document.getElementById('btnSwitch');
-    const statusBanner = document.getElementById('statusBanner');
-    const statusIcon = document.getElementById('statusIcon');
-    const statusText = document.getElementById('statusText');
-    const materialType = document.getElementById('materialType');
-
-    btnSwitch.addEventListener('click', () => {
-      switchClosed = !switchClosed;
-      Sound.clack();
-      if(switchClosed && circuitMode !== 'short' && currentMaterial.isConductor) Sound.success();
-      if(switchClosed && circuitMode === 'short') Sound.alarm();
-      if (switchClosed) {
-        btnSwitch.textContent = '🟢 刀闸开关：【已闭合】点击断开';
-        btnSwitch.className = 'toggle-switch';
-      } else {
-        btnSwitch.textContent = '🔴 刀闸开关：【已断开】点击闭合';
-        btnSwitch.className = 'toggle-switch off';
-      }
-      updateStatus();
-    });
-
-    const modeBtns = {
-      simple: document.getElementById('modeSimple'),
-      series: document.getElementById('modeSeries'),
-      twoBulbs: document.getElementById('modeTwoBulbs'),
-      short: document.getElementById('modeShort')
-    };
-
-    Object.keys(modeBtns).forEach(mode => {
-      modeBtns[mode].addEventListener('click', () => {
-        circuitMode = mode;
-        if(mode === 'short' && switchClosed) Sound.alarm(); else Sound.clack();
-        Object.values(modeBtns).forEach(b => b.classList.remove('active'));
-        if (mode !== 'short') modeBtns[mode].classList.add('active');
-        updateStatus();
-      });
-    });
-
-    document.querySelectorAll('.mat-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        document.querySelectorAll('.mat-btn').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        const isCond = btn.dataset.cond === 'true';
-        currentMaterial = { name: btn.textContent, isConductor: isCond };
-        materialType.textContent = btn.textContent + (isCond ? ' (导体)' : ' (绝缘体)');
-        materialType.style.color = isCond ? 'var(--success)' : 'var(--danger)';
-        updateStatus();
-      });
-    });
-
-    function updateStatus() {
-      if (!switchClosed) {
-        statusBanner.className = 'status-banner normal';
-        statusIcon.textContent = '⚪';
-        statusText.textContent = '开关处于断开状态，电路为开路（断路）。';
-        return;
-      }
-
-      if (circuitMode === 'short') {
-        statusBanner.className = 'status-banner short';
-        statusIcon.textContent = '⚠️';
-        statusText.textContent = '【严重短路警报】导线直接连通电池正负极！电流极大、导线急剧发热烧毁！';
-        return;
-      }
-
-      if (!currentMaterial.isConductor) {
-        statusBanner.className = 'status-banner normal';
-        statusIcon.textContent = '🚫';
-        statusText.textContent = `接入了【${currentMaterial.name}】，它是绝缘体，电流无法通过，灯泡不亮。`;
-        return;
-      }
-
-      statusBanner.className = 'status-banner lit';
-      statusIcon.textContent = '✨';
-      if (circuitMode === 'series') {
-        statusText.textContent = '【串联 2 节电池】电压倍增 (3V)！小灯泡发出格外耀眼的光芒！';
-      } else if (circuitMode === 'twoBulbs') {
-        statusText.textContent = '【串联 2 个灯泡】电能被平分，两个小灯泡均能发光，但亮度变暗。';
-      } else {
-        statusText.textContent = '【回路完整闭合】电流顺畅流通，小灯泡正常发光！';
-      }
-    }
-
-    // 绘制主回路与元器件
-    function draw() {
-      const rect = container.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
-
-      ctx.clearRect(0, 0, w, h);
-
-      // 坐标布局
-      const leftX = w * 0.15;
-      const rightX = w * 0.85;
-      const topY = h * 0.22;
-      const bottomY = h * 0.78;
-
-      const isCurrentFlowing = switchClosed && (circuitMode === 'short' || currentMaterial.isConductor);
-      const isShort = switchClosed && circuitMode === 'short';
-
-      // 1. 绘制导线走线 (矩形闭合框)
-      ctx.lineWidth = isShort ? 6 : 4;
-      ctx.strokeStyle = isShort ? '#ef4444' : (isCurrentFlowing ? '#38bdf8' : '#475569');
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      ctx.beginPath();
-      ctx.moveTo(leftX, topY);
-      ctx.lineTo(rightX, topY);
-      ctx.lineTo(rightX, bottomY);
-      ctx.lineTo(leftX, bottomY);
-      ctx.closePath();
-      ctx.stroke();
-
-      // 2. 绘制流动电子粒子动画
-      if (isCurrentFlowing) {
-        ctx.fillStyle = isShort ? '#fca5a5' : '#fef08a';
-        const speed = isShort ? 8 : (circuitMode === 'series' ? 4 : 2);
-        electronOffset = (electronOffset + speed) % 24;
-
-        ctx.setLineDash([6, 18]);
-        ctx.lineDashOffset = -electronOffset;
-        ctx.strokeStyle = isShort ? '#f87171' : '#fde047';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      // 3. 绘制电池 (在上方居中)
-      const centerX = w * 0.5;
-      drawBattery(centerX, topY, circuitMode === 'series');
-
-      // 4. 绘制小灯泡 (在右侧垂直中点)
-      if (circuitMode !== 'short') {
-        if (circuitMode === 'twoBulbs') {
-          drawBulb(rightX, (topY + bottomY) * 0.4, isCurrentFlowing, 0.6);
-          drawBulb(rightX, (topY + bottomY) * 0.65, isCurrentFlowing, 0.6);
-        } else {
-          const brightness = circuitMode === 'series' ? 1.4 : 1.0;
-          drawBulb(rightX, (topY + bottomY) * 0.5, isCurrentFlowing, brightness);
-        }
-      } else {
-        // 短路模式下右侧只是一根烧红的短接线
-        ctx.fillStyle = '#ef4444';
-        ctx.font = 'bold 12px sans-serif';
-        ctx.fillText('⚡ 危险短路直连', rightX - 40, (topY + bottomY) * 0.5);
-      }
-
-      // 5. 绘制开关 (在下方居中偏左)
-      drawSwitch(centerX - 80, bottomY, switchClosed);
-
-      // 6. 绘制材料接入插槽 (在下方居中偏右)
-      drawMaterialSlot(centerX + 80, bottomY, currentMaterial);
-
-      requestAnimationFrame(draw);
-    }
-
-    // 绘制电池
-    function drawBattery(cx, cy, isSeries) {
-      const bw = isSeries ? 120 : 70;
-      const bh = 32;
-      const bx = cx - bw / 2;
-      const by = cy - bh / 2;
-
-      // 擦除底层导线
-      ctx.clearRect(bx - 10, by - 6, bw + 20, bh + 12);
-
-      // 电池主体
-      ctx.fillStyle = '#1e293b';
-      ctx.strokeStyle = '#94a3b8';
-      ctx.lineWidth = 2;
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.strokeRect(bx, by, bw, bh);
-
-      // 正极凸起
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(bx + bw, by + 8, 8, bh - 16);
-
-      // 电池标签
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(bx + 4, by + 4, bw * 0.6, bh - 8);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 11px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(isSeries ? '干电池 3.0V' : '干电池 1.5V', bx + bw / 2, cy);
-
-      // 极性标注
-      ctx.fillStyle = '#f87171';
-      ctx.fillText('+', bx + bw - 10, cy);
-      ctx.fillStyle = '#94a3b8';
-      ctx.fillText('-', bx + 10, cy);
-    }
-
-    // 绘制灯泡
-    function drawBulb(cx, cy, isLit, intensity) {
-      ctx.clearRect(cx - 50, cy - 50, 100, 100);
-
-      // 1. Multi-tier Atmospheric Glow Bloom
-      if (isLit) {
-        const glowRadius = Math.max(25, 55 * intensity);
-        const glow = ctx.createRadialGradient(cx, cy - 4, 4, cx, cy - 4, glowRadius);
-        glow.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-        glow.addColorStop(0.2, 'rgba(254, 240, 138, 0.8)');
-        glow.addColorStop(0.5, 'rgba(250, 204, 21, 0.35)');
-        glow.addColorStop(0.85, 'rgba(245, 158, 11, 0.1)');
-        glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy - 4, glowRadius, 0, Math.PI * 2);
-        ctx.fillStyle = glow;
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // 2. Threaded Brass Metal Socket (黄铜螺纹金属底座)
-      const baseTop = cy + 14;
-      const baseGrad = ctx.createLinearGradient(cx - 9, baseTop, cx + 9, baseTop);
-      baseGrad.addColorStop(0, '#78350f');
-      baseGrad.addColorStop(0.25, '#ca8a04');
-      baseGrad.addColorStop(0.5, '#fef08a');
-      baseGrad.addColorStop(0.8, '#a16207');
-      baseGrad.addColorStop(1, '#451a03');
-
-      // Base cylinder
-      ctx.fillStyle = baseGrad;
-      ctx.fillRect(cx - 9, baseTop, 18, 14);
-
-      // Thread ribs (3道立体金属螺纹)
-      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.2;
-      for (let r = 0; r < 3; r++) {
-        const ry = baseTop + 3 + r * 4;
-        ctx.beginPath();
-        ctx.ellipse(cx, ry, 9.2, 1.8, 0, 0, Math.PI);
-        ctx.stroke();
-      }
-
-      // Black Glass Insulation Ring (底部黑色绝缘圈)
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(cx - 7, baseTop + 14, 14, 3);
-
-      // Solder Contact Point (底部银色锡点)
-      const solderGrad = ctx.createRadialGradient(cx, baseTop + 18, 1, cx, baseTop + 18, 5);
-      solderGrad.addColorStop(0, '#f8fafc');
-      solderGrad.addColorStop(0.6, '#94a3b8');
-      solderGrad.addColorStop(1, '#475569');
-      ctx.fillStyle = solderGrad;
-      ctx.beginPath();
-      ctx.ellipse(cx, baseTop + 17, 5, 2.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 3. Clear Glass Bulb Body (通透梨形玻璃罩)
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(cx - 8, baseTop);
-      ctx.bezierCurveTo(cx - 9, cy + 6, cx - 22, cy + 4, cx - 22, cy - 8);
-      ctx.bezierCurveTo(cx - 22, cy - 26, cx + 22, cy - 26, cx + 22, cy - 8);
-      ctx.bezierCurveTo(cx + 22, cy + 4, cx + 9, cy + 6, cx + 8, baseTop);
-      ctx.closePath();
-
-      if (isLit) {
-        ctx.fillStyle = 'rgba(254, 240, 138, 0.7)';
-        ctx.strokeStyle = '#facc15';
-      } else {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-      }
-      ctx.lineWidth = 1.5;
-      ctx.fill();
-      ctx.stroke();
-
-      // Glass Specular Highlight Arc (玻璃表面镜面弧光反射)
-      ctx.beginPath();
-      ctx.arc(cx - 4, cy - 10, 14, -Math.PI * 0.75, -Math.PI * 0.35);
-      ctx.strokeStyle = isLit ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.4)';
-      ctx.lineWidth = 2.5;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-
-      // 4. Filaments and Support Wires (双支架与中央螺旋钨丝)
-      // Left and right support wires
-      ctx.strokeStyle = isLit ? '#fde047' : '#64748b';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(cx - 4, baseTop); ctx.lineTo(cx - 4, cy); ctx.lineTo(cx - 3, cy - 8);
-      ctx.moveTo(cx + 4, baseTop); ctx.lineTo(cx + 4, cy); ctx.lineTo(cx + 3, cy - 8);
-      ctx.stroke();
-
-      // Coiled Tungsten Filament (中心红热/亮黄螺旋钨丝)
-      ctx.beginPath();
-      ctx.moveTo(cx - 3, cy - 8);
-      ctx.quadraticCurveTo(cx - 1, cy - 12, cx, cy - 8);
-      ctx.quadraticCurveTo(cx + 1, cy - 12, cx + 3, cy - 8);
-      ctx.strokeStyle = isLit ? '#ffffff' : '#cbd5e1';
-      ctx.lineWidth = isLit ? 2.5 : 1.2;
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    function drawSwitch(cx, cy, isClosed) {
-      ctx.clearRect(cx - 30, cy - 20, 60, 40);
-
-      // 两个固定端点螺母
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath();
-      ctx.arc(cx - 18, cy, 5, 0, Math.PI * 2);
-      ctx.arc(cx + 18, cy, 5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 刀闸动片
-      ctx.beginPath();
-      ctx.moveTo(cx - 18, cy);
-      if (isClosed) {
-        ctx.lineTo(cx + 18, cy);
-        ctx.strokeStyle = '#10b981';
-      } else {
-        ctx.lineTo(cx + 10, cy - 24); // 翘起角度
-        ctx.strokeStyle = '#ef4444';
-      }
-      ctx.lineWidth = 4;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-    }
-
-    // 绘制检测材料棒
-    function drawMaterialSlot(cx, cy, mat) {
-      ctx.clearRect(cx - 35, cy - 16, 70, 32);
-
-      // 插槽接头
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath();
-      ctx.arc(cx - 24, cy, 4, 0, Math.PI * 2);
-      ctx.arc(cx + 24, cy, 4, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 材料条
-      ctx.beginPath();
-      ctx.roundRect(cx - 24, cy - 5, 48, 10, 3);
-      if (mat.isConductor) {
-        ctx.fillStyle = '#f59e0b'; // 铜/金属色
-        ctx.strokeStyle = '#fbbf24';
-      } else {
-        ctx.fillStyle = '#64748b'; // 塑料绝缘色
-        ctx.strokeStyle = '#94a3b8';
-      }
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '10px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(mat.name.slice(0, 3), cx, cy - 8);
-    }
-
-    draw();
-  </script>
+  rebuildCircuit();
+})();
+</script>
 </body>
 </html>

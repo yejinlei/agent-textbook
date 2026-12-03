@@ -1,735 +1,204 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>【1. 我们的小缆车】真实验微仿真 - 五年级科学</title>
-    <style>
-        :root {
-            --bg: #0b1120;
-            --panel: #1e293b;
-            --panel-border: #334155;
-            --accent: #38bdf8;
-            --accent-hover: #0ea5e9;
-            --green: #10b981;
-            --amber: #f59e0b;
-            --rose: #f43f5e;
-            --purple: #a855f7;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-        }
-        .header {
-            width: 100%;
-            max-width: 1100px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 16px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--panel-border);
-        }
-        .header h1 {
-            font-size: 1.4rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 700;
-        }
-        .badge {
-            background: #0369a1;
-            color: #e0f2fe;
-            font-size: 0.75rem;
-            padding: 4px 10px;
-            border-radius: 9999px;
-            font-weight: 600;
-            margin-left: 12px;
-        }
-        .unit-nav {
-            width: 100%;
-            max-width: 1100px;
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 8px;
-            margin-bottom: 14px;
-        }
-        .unit-nav a {
-            color: var(--muted);
-            text-decoration: none;
-            padding: 6px 12px;
-            background: var(--panel);
-            border: 1px solid var(--panel-border);
-            border-radius: 6px;
-            font-size: 0.8rem;
-            white-space: nowrap;
-            transition: all 0.2s;
-        }
-        .unit-nav a:hover {
-            color: var(--text);
-            border-color: var(--accent);
-        }
-        .unit-nav a.active {
-            background: var(--accent);
-            color: #0b1120;
-            font-weight: 600;
-            border-color: var(--accent);
-        }
-        .main-stage {
-            width: 100%;
-            max-width: 1100px;
-            display: grid;
-            grid-template-columns: 1fr 340px;
-            gap: 16px;
-        }
-        .canvas-card {
-            background: var(--panel);
-            border: 1px solid var(--panel-border);
-            border-radius: 12px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-        }
-        canvas {
-            background: #020617;
-            border-radius: 8px;
-            border: 1px solid #1e293b;
-            box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
-            width: 100%;
-            max-width: 720px;
-            aspect-ratio: 16 / 10;
-        }
-        .controls-card {
-            background: var(--panel);
-            border: 1px solid var(--panel-border);
-            border-radius: 12px;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-        .card-title {
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: var(--text);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            border-bottom: 1px solid var(--panel-border);
-            padding-bottom: 8px;
-        }
-        .ctrl-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-        .ctrl-label {
-            font-size: 0.82rem;
-            color: var(--muted);
-            display: flex;
-            justify-content: space-between;
-        }
-        .ctrl-label span.val { color: var(--accent); font-weight: 600; }
-        input[type="range"] {
-            width: 100%;
-            accent-color: var(--accent);
-        }
-        .btn-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-        .btn {
-            background: #334155;
-            color: var(--text);
-            border: none;
-            padding: 8px 12px;
-            border-radius: 6px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-        .btn:hover { background: #475569; }
-        .btn-primary { background: var(--accent); color: #0b1120; font-weight: 600; }
-        .btn-primary:hover { background: var(--accent-hover); }
-        .btn-rose { background: var(--rose); color: white; }
-        .btn-green { background: var(--green); color: white; }
-        .telemetry {
-            background: #020617;
-            border: 1px solid #1e293b;
-            border-radius: 8px;
-            padding: 10px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.8rem;
-            color: #38bdf8;
-            line-height: 1.5;
-            min-height: 80px;
-        }
-        .notes-card {
-            grid-column: 1 / -1;
-            background: var(--panel);
-            border: 1px solid var(--panel-border);
-            border-radius: 12px;
-            padding: 14px;
-            margin-top: 12px;
-            font-size: 0.85rem;
-            line-height: 1.6;
-            color: var(--muted);
-        }
-        .notes-card strong { color: var(--text); }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 拆解我的小车模型（高仿真机械爆炸拆解）· 小学科学</title>
+<link rel="stylesheet" href="lib/lab3d.css">
 </head>
 <body>
-    <div class="header">
-        <h1>🚀 <span>1. 我们的小缆车</span></h1>
-        <span class="badge">第三单元《运动和力》</span>
-        <a href="mechanics_lever.html" class="master-lab-btn" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; font-weight: 700; font-size: 0.8rem; padding: 6px 14px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 0 14px rgba(245, 158, 11, 0.4); margin-left: 10px;" title="进入全景开放式大师级科学综合实验室">🏆 进入大师级实验室 · 运动和力学测力实验室 →</a>
+<div id="canvas-wrap"></div>
+
+<div class="hud-top">
+  <div class="hud-title-card">
+    <h1><span class="hud-badge-3d">3D 机械拆解</span> 拆解我的小车模型（动力与传动）</h1>
+    <div class="hud-sub">教科版小学科学 · 五年级上册《运动和力》第1课</div>
+  </div>
+  <a class="hud-switch-2d" href="sim_g09_s1_u03_l01_2d.html" title="对比查看原 2D 版本">🔄 对比 2D 原版</a>
+</div>
+
+<aside class="hud-panel">
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>🔧 整车爆炸拆解与试跑</span></div>
+    <div class="hud-btn-grid" style="margin-bottom:10px;">
+      <button type="button" class="hud-btn emerald" id="btnExplode">💥 全车拆解</button>
+      <button type="button" class="hud-btn" id="btnReset">🧲 组装复位</button>
+      <button type="button" class="hud-btn full active" id="btnDrive">⚡ 马达通电试转: 开</button>
     </div>
-
-    <div class="unit-nav">
-        <a href="sim_g09_s1_u03_l01.html" class="active">我们的小缆车</a>
-<a href="sim_g09_s1_u03_l02.html" class="">用气球驱动小车</a>
-<a href="sim_g09_s1_u03_l03.html" class="">用橡皮筋驱动小车</a>
-<a href="sim_g09_s1_u03_l04.html" class="">弹簧测力计</a>
-<a href="sim_g09_s1_u03_l05.html" class="">运动与摩擦力</a>
-<a href="sim_g09_s1_u03_l06.html" class="">运动与设计</a>
-<a href="sim_g09_s1_u03_l07.html" class="">设计制作小车</a>
+    <div class="hud-slider-row">
+      <div class="hud-slider-label"><span>爆炸拆解分离距离</span><span class="hud-slider-val" id="valExp">0%</span></div>
+      <input type="range" class="hud-slider" id="rngExp" min="0" max="100" value="0">
     </div>
+  </div>
 
-    <div class="main-stage">
-        <div class="canvas-card">
-            <canvas id="simCanvas" width="720" height="450"></canvas>
-        </div>
-
-        <div class="controls-card">
-            <div class="card-title">⚙️ 动力学与力测量控制台</div>
-            
-            <div id="controlsContainer">
-                <!-- Dynamically injected controls -->
-            </div>
-
-            <div class="card-title" style="margin-top: 6px;">📊 运动力学与做功遥测</div>
-            <div class="telemetry" id="telem">
-                [遥测就绪] 等待交互触发...
-            </div>
-        </div>
-
-        <div class="notes-card">
-            <strong>🎯 探究目标与原书要点：</strong><br>
-            系统探索重力驱动、气球喷气反冲、橡皮筋弹力势能、弹簧测力计与滑动摩擦力。
-        </div>
+  <div class="hud-sec">
+    <div class="hud-sec-title"><span>👆 点选机械部件看功能</span></div>
+    <div class="hud-btn-grid">
+      <button type="button" class="hud-btn" data-pick="shell">🏎️ 流线车身</button>
+      <button type="button" class="hud-btn" data-pick="chassis">🔩 金属底盘</button>
+      <button type="button" class="hud-btn" data-pick="motor">⚙️ 马达齿轮</button>
+      <button type="button" class="hud-btn" data-pick="wheels">🛞 轮胎轮轴</button>
+      <button type="button" class="hud-btn full" data-pick="battery">🔋 供电电池盒</button>
     </div>
+  </div>
+</aside>
 
-    <script>
-        const canvas = document.getElementById('simCanvas');
-        const ctx = canvas.getContext('2d');
-        const telem = document.getElementById('telem');
-        const controlsContainer = document.getElementById('controlsContainer');
+<div class="hud-info" id="infoCard">
+  <div class="hud-info-head">
+    <span class="hud-info-title" id="infoTitle">🏎️ 3D 机械小车五大系统爆炸拆解</span>
+    <span class="hud-info-tag" id="infoTag">五年级上册《运动和力》</span>
+  </div>
+  <div class="hud-info-body" id="infoBody">
+    一辆电动小车由「流线车身、坚固底盘、电池电源、马达与齿轮传动组、橡胶轮胎与轮轴」五大模块协同工作！点击「💥 全车拆解」将车身外壳向上提起，清晰透视内部啮合旋转的齿轮传动系统！
+  </div>
+  <div class="hud-info-hint">🖱️ 拖拽 360° 观赏带真实胎纹贴图的车轮与高速啮合齿轮 · 点选任意机械部件看原理</div>
+</div>
 
-        const activeMode = "gravity_cart";
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/lab3d-core.js"></script>
+<script>
+(function () {
+  var wrap = document.getElementById("canvas-wrap");
+  var infoTitle = document.getElementById("infoTitle");
+  var infoTag = document.getElementById("infoTag");
+  var infoBody = document.getElementById("infoBody");
 
-        // Web Audio Synthesizer
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        function playTone(freq, dur=0.15) {
-            try {
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + dur);
-            } catch(e) {}
-        }
+  var lab = Lab3D.create(wrap, {
+    bg: 0x0b1120,
+    cameraPos: [4.8, 3.6, 7.2],
+    target: [0.2, 1.0, 0],
+    minDistance: 3.5,
+    maxDistance: 18,
+    ambientIntensity: 0.72,
+    onSelect: function (p) { infoTitle.textContent = p.name; infoTag.textContent = p.tag; infoBody.textContent = p.desc; }
+  });
+  var scene = lab.scene;
+  scene.add(new THREE.GridHelper(20, 20, 0x1e3a5f, 0x0f172a));
 
-        
-const state = {
-    cartPowerType: activeMode === 'balloon_jet' ? 'balloon' : activeMode === 'rubber_band' ? 'rubber' : 'gravity',
-    washerCount: 3, // 1~10 垫圈重力
-    balloonSize: 30, // 10~50 mm
-    rubberWindTurns: 4, // 1~8 圈
-    surface: 'wood', // wood(光滑木板), towel(毛巾粗糙), sandpaper(砂纸)
-    isRolling: true, // true:轮子滚动, false:无轮滑动
-    cartX: 60,
-    cartV: 0,
-    springForce: 1.5, // N
-    isRunning: false
-};
-
-function setupControls() {
-    let html = '';
-    if (activeMode === 'gravity_cart') {
-        html += `
-            <div class="ctrl-group">
-                <div class="ctrl-label"><span>悬挂垫圈个数 (下落重力)</span><span class="val" id="washVal">${state.washerCount} 个</span></div>
-                <input type="range" id="washerSlider" min="1" max="8" value="${state.washerCount}">
-            </div>
-            <div class="btn-grid">
-                <button class="btn btn-green" id="btnReleaseCart">🏁 释放缆车启动行驶</button>
-                <button class="btn btn-rose" id="btnResetCart">🔄 复位起点</button>
-            </div>
-        `;
-    } else if (activeMode === 'balloon_jet') {
-        html += `
-            <div class="ctrl-group">
-                <div class="ctrl-label"><span>气球充气直径 (反冲能量)</span><span class="val" id="balVal">${state.balloonSize} mm</span></div>
-                <input type="range" id="balloonSlider" min="15" max="55" value="${state.balloonSize}">
-            </div>
-            <div class="btn-grid">
-                <button class="btn btn-green" id="btnJetRelease">🎈 松开喷气反冲喷射</button>
-                <button class="btn btn-rose" id="btnResetCart">🔄 重新充气</button>
-            </div>
-        `;
-    } else if (activeMode === 'rubber_band') {
-        html += `
-            <div class="ctrl-group">
-                <div class="ctrl-label"><span>橡皮筋后轮缠绕圈数</span><span class="val" id="turnVal">${state.rubberWindTurns} 圈</span></div>
-                <input type="range" id="turnsSlider" min="1" max="8" value="${state.rubberWindTurns}">
-            </div>
-            <div class="btn-grid">
-                <button class="btn btn-green" id="btnRubberRelease">🌀 释放弹力驱动小车</button>
-                <button class="btn btn-rose" id="btnResetCart">🔄 重新缠绕</button>
-            </div>
-        `;
-    } else if (activeMode === 'spring_dynamometer' || activeMode === 'friction_contact') {
-        html += `
-            <div class="ctrl-group">
-                <div class="ctrl-label"><span>接触面粗糙度条件</span></div>
-                <div class="btn-grid">
-                    <button class="btn ${state.surface==='wood'?'btn-primary':''}" id="btnWood">🪵 光滑木板面 (μ=0.3)</button>
-                    <button class="btn ${state.surface==='towel'?'btn-primary':''}" id="btnTowel">🧣 柔软毛巾面 (μ=0.6)</button>
-                    <button class="btn ${state.surface==='sandpaper'?'btn-primary':''}" id="btnSand">🧱 粗糙砂纸面 (μ=0.8)</button>
-                </div>
-            </div>
-            <div class="btn-grid" style="margin-top:6px;">
-                <button class="btn btn-green" id="btnPullDyno">⚖️ 弹簧测力计匀速拉动木块</button>
-            </div>
-        `;
-    } else {
-        // rolling vs sliding
-        html += `
-            <div class="ctrl-group">
-                <div class="ctrl-label"><span>摩擦形式对比</span><span class="val">${state.isRolling?'轮子滚动摩擦':'木块直接滑动摩擦'}</span></div>
-                <div class="btn-grid">
-                    <button class="btn ${state.isRolling?'btn-green':'btn-primary'}" id="btnToggleRolling">🔄 切换轮子滚动 / 接触面滑动</button>
-                    <button class="btn btn-primary" id="btnTestFriction">🏎️ 释放测试行驶距离</button>
-                </div>
-            </div>
-        `;
+  // Procedural Tire Tread Bump Texture
+  function makeTireTex() {
+    var cv = document.createElement("canvas"); cv.width = 256; cv.height = 128;
+    var ctx = cv.getContext("2d");
+    ctx.fillStyle = "#1e293b"; ctx.fillRect(0, 0, 256, 128);
+    ctx.fillStyle = "#090d16";
+    for (var x = 0; x < 256; x += 16) {
+      ctx.fillRect(x, 0, 7, 128);
     }
+    var t = new THREE.CanvasTexture(cv);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  }
+  var tireTex = makeTireTex();
 
-    controlsContainer.innerHTML = html;
-    bindU3Events();
-}
+  // 1. Brushed Aluminum Chassis (底盘)
+  var chassisGroup = new THREE.Group();
+  var deck = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.2, 2.0), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.75, roughness: 0.28 }));
+  deck.position.y = 0.65;
+  chassisGroup.add(deck);
+  scene.add(chassisGroup);
 
-function bindU3Events() {
-    const washerSlider = document.getElementById('washerSlider');
-    if (washerSlider) {
-        washerSlider.addEventListener('input', (e) => {
-            state.washerCount = parseInt(e.target.value);
-            document.getElementById('washVal').innerText = state.washerCount + ' 个';
-            playTone(300 + state.washerCount * 40, 0.05);
-        });
+  // 2. Aerodynamic Painted Body Shell (车身外壳)
+  var shellGroup = new THREE.Group();
+  var paintMat = new THREE.MeshPhysicalMaterial({ color: 0xef4444, metalness: 0.35, roughness: 0.22, clearcoat: 1.0 });
+  var lowerBody = new THREE.Mesh(new THREE.BoxGeometry(4.45, 0.55, 2.15), paintMat);
+  lowerBody.position.set(0, 1.05, 0);
+  var cabin = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.68, 1.85), new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.58, roughness: 0.08, clearcoat: 1 }));
+  cabin.position.set(-0.2, 1.62, 0);
+  var spoiler = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 2.05), paintMat);
+  spoiler.position.set(-2.05, 1.68, 0);
+  // Racing stripe
+  var stripe = new THREE.Mesh(new THREE.BoxGeometry(4.48, 0.03, 0.38), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
+  stripe.position.set(0, 1.33, 0);
+  shellGroup.add(lowerBody, cabin, spoiler, stripe);
+  scene.add(shellGroup);
+
+  // 3. Battery Pack (电池盒)
+  var batteryGroup = new THREE.Group();
+  batteryGroup.position.set(-0.95, 0.98, 0);
+  var batBox = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.45, 1.05), new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.4 }));
+  batteryGroup.add(batBox);
+  scene.add(batteryGroup);
+
+  // 4. Motor + Meshed Spur Gears (动力马达与齿轮传动)
+  var motorGroup = new THREE.Group();
+  motorGroup.position.set(0.85, 0.98, 0);
+  var motorCan = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.95, 24), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.82, roughness: 0.22 }));
+  motorCan.rotation.z = Math.PI / 2;
+  motorGroup.add(motorCan);
+
+  function makeGear(r, teeth, colorHex) {
+    var g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.16, 24), new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.6, roughness: 0.3 })));
+    for (var i = 0; i < teeth; i++) {
+      var a = (i / teeth) * Math.PI * 2;
+      var tooth = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.12), new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.6 }));
+      tooth.position.set(Math.cos(a) * (r + 0.05), 0, Math.sin(a) * (r + 0.05));
+      tooth.rotation.y = -a;
+      g.add(tooth);
     }
-    const balloonSlider = document.getElementById('balloonSlider');
-    if (balloonSlider) {
-        balloonSlider.addEventListener('input', (e) => {
-            state.balloonSize = parseInt(e.target.value);
-            document.getElementById('balVal').innerText = state.balloonSize + ' mm';
-        });
-    }
-    const turnsSlider = document.getElementById('turnsSlider');
-    if (turnsSlider) {
-        turnsSlider.addEventListener('input', (e) => {
-            state.rubberWindTurns = parseInt(e.target.value);
-            document.getElementById('turnVal').innerText = state.rubberWindTurns + ' 圈';
-            playTone(400 + state.rubberWindTurns * 40, 0.05);
-        });
-    }
+    return g;
+  }
+  var gear1 = makeGear(0.32, 10, 0xf59e0b);
+  gear1.rotation.x = Math.PI / 2; gear1.position.set(0.55, 0, 0.45);
+  var gear2 = makeGear(0.45, 14, 0x38bdf8);
+  gear2.rotation.x = Math.PI / 2; gear2.position.set(1.25, -0.3, 0.45);
+  motorGroup.add(gear1, gear2);
+  scene.add(motorGroup);
 
-    const btnReleaseCart = document.getElementById('btnReleaseCart');
-    if (btnReleaseCart) btnReleaseCart.onclick = () => {
-        state.isRunning = true;
-        state.cartV = state.washerCount * 0.8;
-        playTone(600, 0.2);
-    };
-    const btnJetRelease = document.getElementById('btnJetRelease');
-    if (btnJetRelease) btnJetRelease.onclick = () => {
-        state.isRunning = true;
-        state.cartV = state.balloonSize * 0.2;
-        playTone(800, 0.3, 'sawtooth');
-    };
-    const btnRubberRelease = document.getElementById('btnRubberRelease');
-    if (btnRubberRelease) btnRubberRelease.onclick = () => {
-        state.isRunning = true;
-        state.cartV = state.rubberWindTurns * 1.1;
-        playTone(700, 0.2);
-    };
-    const btnResetCart = document.getElementById('btnResetCart');
-    if (btnResetCart) btnResetCart.onclick = () => {
-        state.cartX = 60;
-        state.cartV = 0;
-        state.isRunning = false;
-        playTone(300, 0.1);
-    };
+  // 5. Axles & 4 Textured Rubber Wheels (轮轴与轮胎)
+  var wheelsGroup = new THREE.Group();
+  var axleMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 });
+  var tireMat = new THREE.MeshStandardMaterial({ map: tireTex, bumpMap: tireTex, bumpScale: 0.06, roughness: 0.85 });
+  var rimMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.75, roughness: 0.25 });
+  var wheelMeshes = [];
 
-    const btnWood = document.getElementById('btnWood');
-    if (btnWood) btnWood.onclick = () => { state.surface = 'wood'; state.springForce = 0.8; setupControls(); playTone(500, 0.1); };
-    const btnTowel = document.getElementById('btnTowel');
-    if (btnTowel) btnTowel.onclick = () => { state.surface = 'towel'; state.springForce = 1.6; setupControls(); playTone(500, 0.1); };
-    const btnSand = document.getElementById('btnSand');
-    if (btnSand) btnSand.onclick = () => { state.surface = 'sandpaper'; state.springForce = 2.4; setupControls(); playTone(500, 0.1); };
+  [-1.35, 1.35].forEach(function (x) {
+    var axle = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.55, 14), axleMat);
+    axle.rotation.x = Math.PI / 2; axle.position.set(x, 0.52, 0);
+    wheelsGroup.add(axle);
+    [-1.22, 1.22].forEach(function (z) {
+      var wg = new THREE.Group();
+      wg.position.set(x, 0.52, z);
+      var tire = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.34, 28), tireMat);
+      tire.rotation.x = Math.PI / 2;
+      var rim = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.36, 16), rimMat);
+      rim.rotation.x = Math.PI / 2;
+      wg.add(tire, rim);
+      wheelsGroup.add(wg);
+      wheelMeshes.push(wg);
+    });
+  });
+  scene.add(wheelsGroup);
 
-    const btnPullDyno = document.getElementById('btnPullDyno');
-    if (btnPullDyno) btnPullDyno.onclick = () => { playTone(880, 0.2); };
+  lab.registerPart(shellGroup, { id: "shell", name: "🏎️ 流线型车身外壳", tag: "减少空气阻力", explodeVec: [0, 2.1, 0], desc: "保护内部精密电器，流线型斜面造型能大幅减少高速行驶时的空气阻力！" });
+  lab.registerPart(chassisGroup, { id: "chassis", name: "🔩 铝合金底盘车架", tag: "承重骨架", explodeVec: [0, -0.35, 0], desc: "相当于小车的“骨骼”，用来稳固安装电池、马达、齿轮箱和前后轮轴。" });
+  lab.registerPart(motorGroup, { id: "motor", name: "⚙️ 直流马达与啮合齿轮组", tag: "电能→机械能", explodeVec: [0.85, 0.95, 0.85], desc: "马达通电高速旋转，通过小齿轮带动大齿轮减速增扭，将强大动力平稳传递到车轴上！" });
+  lab.registerPart(wheelsGroup, { id: "wheels", name: "🛞 橡胶花纹轮胎与轮轴", tag: "增大抓地摩擦力", explodeVec: [0, -0.85, 0.45], desc: "轮轴把滑动摩擦变成阻力极小的滚动摩擦；轮胎表面凹凸花纹则增大了与地面的抓地摩擦力防止打滑！" });
+  lab.registerPart(batteryGroup, { id: "battery", name: "🔋 动力电池盒", tag: "能量来源", explodeVec: [-0.95, 0.95, -0.75], desc: "为小车马达提供持续电能，是整辆小车向前冲刺的能量源泉！" });
 
-    const btnToggleRolling = document.getElementById('btnToggleRolling');
-    if (btnToggleRolling) btnToggleRolling.onclick = () => {
-        state.isRolling = !state.isRolling;
-        setupControls();
-        playTone(650, 0.1);
-    };
-    const btnTestFriction = document.getElementById('btnTestFriction');
-    if (btnTestFriction) btnTestFriction.onclick = () => {
-        state.isRunning = true;
-        state.cartV = state.isRolling ? 6.5 : 1.8;
-        playTone(750, 0.2);
-    };
-}
+  var driving = true;
+  var rngExp = document.getElementById("rngExp"), valExp = document.getElementById("valExp");
 
+  function setExp(pct) {
+    rngExp.value = pct; valExp.textContent = pct + "%"; lab.setExplode(pct / 100);
+  }
 
-        
-function draw() {
-    ctx.clearRect(0, 0, 720, 450);
+  lab.onTick(function (dt) {
+    if (!driving) return;
+    gear1.rotation.y += dt * 7.5;
+    gear2.rotation.y -= dt * 5.2;
+    wheelMeshes.forEach(function (w) { w.rotation.z -= dt * 5.2; });
+  });
 
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(0, 0, 720, 450);
-
-    // Tabletop
-    ctx.fillStyle = state.surface === 'sandpaper' ? '#78350f' : state.surface === 'towel' ? '#475569' : '#334155';
-    ctx.fillRect(40, 280, 640, 40);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(40, 320, 640, 100);
-
-    // Friction surface texture
-    if (state.surface === 'sandpaper') {
-        ctx.fillStyle = 'rgba(251, 191, 36, 0.3)';
-        for (let i = 40; i < 680; i += 12) ctx.fillRect(i, 280, 5, 4);
-    } else if (state.surface === 'towel') {
-        ctx.fillStyle = 'rgba(203, 213, 225, 0.3)';
-        for (let i = 40; i < 680; i += 10) ctx.fillRect(i, 280, 4, 6);
-    }
-
-    if (activeMode === 'spring_dynamometer' || activeMode === 'friction_contact') {
-        drawFrictionScene();
-    } else if (activeMode === 'rolling_vs_sliding') {
-        drawRollingVsSliding();
-    } else if (activeMode === 'race_car_design') {
-        drawRaceCarDesign();
-    } else {
-        drawMotionCartScene();
-    }
-
-    updateTelemetry();
-    requestAnimationFrame(draw);
-}
-
-function drawMotionCartScene() {
-    const cx = 360;
-
-    if (state.isRunning) {
-        state.cartX += state.cartV;
-        state.cartV *= 0.985;
-        if (state.cartV < 0.05 || state.cartX > 600) {
-            state.isRunning = false;
-        }
-    }
-
-    // Cart Body
-    const cxPos = state.cartX;
-    const cyPos = 240;
-
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(cxPos, cyPos, 65, 30);
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('动力小车', cxPos + 8, cyPos + 18);
-
-    // Wheels
-    if (state.isRolling) {
-        ctx.fillStyle = '#cbd5e1';
-        ctx.beginPath();
-        ctx.arc(cxPos + 12, cyPos + 35, 8, 0, Math.PI * 2);
-        ctx.arc(cxPos + 53, cyPos + 35, 8, 0, Math.PI * 2);
-        ctx.fill();
-    } else {
-        // Flat sliding skid
-        ctx.fillStyle = '#f43f5e';
-        ctx.fillRect(cxPos + 5, cyPos + 30, 55, 6);
-    }
-
-    // Specific Propulsion Apparatus
-    if (activeMode === 'gravity_cart') {
-        // String to pulley & hanging washers
-        ctx.strokeStyle = '#f8fafc';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(cxPos + 65, cyPos + 15);
-        ctx.lineTo(620, cyPos + 15);
-        ctx.lineTo(620, 360);
-        ctx.stroke();
-
-        // Pulley at edge
-        ctx.fillStyle = '#f59e0b';
-        ctx.beginPath();
-        ctx.arc(620, cyPos + 15, 10, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Hanging washers
-        ctx.fillStyle = '#cbd5e1';
-        for (let i = 0; i < state.washerCount; i++) {
-            ctx.fillRect(612, 360 + i * 8, 16, 6);
-        }
-    } else if (activeMode === 'balloon_jet') {
-        // Balloon on cart
-        ctx.fillStyle = '#f43f5e';
-        ctx.beginPath();
-        ctx.arc(cxPos + 15, cyPos - 10, state.balloonSize * 0.6, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Jet nozzle & air stream
-        if (state.isRunning) {
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-            for (let i = 0; i < 5; i++) {
-                ctx.beginPath();
-                ctx.arc(cxPos - 15 - i * 10, cyPos - 10 + (Math.random() - 0.5) * 8, 3, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-    } else if (activeMode === 'rubber_band') {
-        // Rubber band wound on axle
-        ctx.strokeStyle = '#eab308';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(cxPos + 12, cyPos + 35);
-        ctx.lineTo(cxPos + 35, cyPos + 15);
-        ctx.stroke();
-    }
-
-    // Title banner
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`动力探究小车: 行驶位移 ${((state.cartX - 60)/5).toFixed(1)} cm | 速度: ${state.cartV.toFixed(2)}`, cx, 40);
-}
-
-
-function drawRollingVsSliding() {
-    const cx = 360;
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('🛞 运动与设计: 滚动摩擦力 vs 滑动摩擦力对比实验 (滚木/轴承减小阻力90%)', cx, 40);
-
-    // Track 1: Sliding Wood Block (滑动摩擦)
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(80, 100, 560, 110);
-    ctx.strokeStyle = '#334155'; ctx.strokeRect(80, 100, 560, 110);
-
-    ctx.fillStyle = '#d97706';
-    ctx.fillRect(140, 130, 80, 50);
-    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 13px sans-serif';
-    ctx.fillText('直接滑动 (接触面大)', 180, 160);
-
-    ctx.fillStyle = '#f43f5e'; ctx.font = 'bold 14px monospace';
-    ctx.fillText('摩擦拉力: 2.80 N', 350, 160);
-    ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(220, 155); ctx.lineTo(310, 155); ctx.stroke();
-
-    // Track 2: Rolling with Rollers/Wheels (滚动摩擦)
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(80, 240, 560, 110);
-    ctx.strokeStyle = '#334155'; ctx.strokeRect(80, 240, 560, 110);
-
-    ctx.fillStyle = '#d97706';
-    ctx.fillRect(140, 260, 80, 45);
-    ctx.fillStyle = '#cbd5e1';
-    // 3 Cylindrical Rollers under block
-    for (let r = 0; r < 3; r++) {
-        ctx.beginPath();
-        ctx.arc(155 + r * 25, 312, 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#64748b'; ctx.stroke();
-    }
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillText('底部加滚珠/轮子', 180, 288);
-
-    ctx.fillStyle = '#10b981'; ctx.font = 'bold 14px monospace';
-    ctx.fillText('滚动拉力: 0.28 N (省力90%!)', 350, 290);
-    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(220, 285); ctx.lineTo(310, 285); ctx.stroke();
-
-    ctx.fillStyle = '#38bdf8'; ctx.font = '13px sans-serif';
-    ctx.fillText('科学结论: 相同压力下，变滑动为滚动可以大幅度减小摩擦力；车轮是人类最伟大的发明之一', cx, 395);
-}
-
-function drawRaceCarDesign() {
-    const cx = 360;
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('🏎️ 设计制作我们的小赛车: 流线型低风阻车身 + 大轮胎抓地力 + 双驱动力', cx, 40);
-
-    // Wind Tunnel Background
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(100, 80, 520, 260);
-    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-    ctx.strokeRect(100, 80, 520, 260);
-
-    // Streamline Racing Car
-    ctx.fillStyle = '#f43f5e';
-    ctx.beginPath();
-    ctx.moveTo(220, 230);
-    ctx.quadraticCurveTo(280, 160, 400, 180);
-    ctx.lineTo(460, 210);
-    ctx.lineTo(470, 230);
-    ctx.closePath();
-    ctx.fill();
-
-    // Spoiler at rear
-    ctx.fillStyle = '#0284c7';
-    ctx.fillRect(205, 180, 25, 6);
-    ctx.fillRect(215, 186, 6, 44);
-
-    // Big Racing Wheels
-    ctx.fillStyle = '#020617';
-    ctx.beginPath();
-    ctx.arc(260, 235, 20, 0, Math.PI * 2);
-    ctx.arc(430, 235, 18, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 4;
-    ctx.stroke();
-
-    // Streamlines in wind tunnel
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
-    ctx.lineWidth = 2;
-    for (let y = 110; y <= 310; y += 30) {
-        ctx.beginPath();
-        ctx.moveTo(120, y);
-        if (y >= 160 && y <= 240) {
-            ctx.quadraticCurveTo(340, y - 40, 580, y);
-        } else {
-            ctx.lineTo(580, y);
-        }
-        ctx.stroke();
-    }
-
-    ctx.fillStyle = '#10b981'; ctx.font = 'bold 13px sans-serif';
-    ctx.fillText('设计要点: ① 流线型车身减少空气阻力 ② 车身重心尽量低防侧翻 ③ 轮胎表面深花纹增大驱动抓地力', cx, 380);
-}
-
-function drawFrictionScene() {
-    const cx = 360;
-    // Wooden Block being pulled
-    const bx = 220;
-    const by = 220;
-
-    ctx.fillStyle = '#d97706';
-    ctx.fillRect(bx, by, 70, 60);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText('木块 (5N)', bx + 10, by + 35);
-
-    // Spring Dynamometer (弹簧测力计)
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(bx + 75, by + 18, 130, 24);
-    ctx.strokeStyle = '#ca8a04';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(bx + 75, by + 18, 130, 24);
-
-    // Scale marks
-    ctx.strokeStyle = '#0f172a';
-    for (let i = 0; i < 10; i++) {
-        ctx.beginPath();
-        ctx.moveTo(bx + 90 + i * 10, by + 18);
-        ctx.lineTo(bx + 90 + i * 10, by + 26);
-        ctx.stroke();
-    }
-
-    // Pointer showing force
-    const pX = bx + 90 + state.springForce * 35;
-    ctx.fillStyle = '#dc2626';
-    ctx.beginPath();
-    ctx.moveTo(pX, by + 18);
-    ctx.lineTo(pX - 4, by + 12);
-    ctx.lineTo(pX + 4, by + 12);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#dc2626';
-    ctx.font = 'bold 14px monospace';
-    ctx.fillText(`${state.springForce.toFixed(2)} N`, bx + 160, by + 35);
-
-    // Friction Force arrow opposing motion
-    ctx.strokeStyle = '#f43f5e';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(bx, by + 60);
-    ctx.lineTo(bx - 50, by + 60);
-    ctx.stroke();
-    ctx.fillStyle = '#f43f5e';
-    ctx.fillText('f 摩擦力', bx - 70, by + 55);
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`滑动摩擦力测量: ${state.surface==='wood'?'木板(光滑)':state.surface==='towel'?'毛巾(较粗糙)':'砂纸(极粗糙)'} -> 读数 ${state.springForce} N`, cx, 40);
-    ctx.fillStyle = '#38bdf8';
-    ctx.font = '14px sans-serif';
-    ctx.fillText('实验结论: 接触面越粗糙，水平匀速拉动所需的拉力(摩擦力)越大!', cx, 80);
-}
-
-
-        
-function updateTelemetry() {
-    let txt = `[运动力学数据就绪] 模式: ${activeMode} | `;
-    if (activeMode === 'gravity_cart') {
-        txt += `垫圈重力: ${state.washerCount}个 | 行驶位移: ${((state.cartX-60)/5).toFixed(1)}cm | 状态: ${state.isRunning?'行驶中':'就绪'}`;
-    } else if (activeMode === 'balloon_jet') {
-        txt += `气球储能: ${state.balloonSize}mm | 喷气反冲速度: ${state.cartV.toFixed(2)}`;
-    } else if (activeMode === 'spring_dynamometer' || activeMode === 'friction_contact') {
-        txt += `表面介质: ${state.surface} | 测力计读数: ${state.springForce} N`;
-    } else {
-        txt += `形式: ${state.isRolling?'滚动摩擦':'滑动摩擦'} | 速度衰减系数: 0.985`;
-    }
-    telem.innerText = txt;
-}
-
-
-        setupControls();
-        updateTelemetry();
-        draw();
-    </script>
-    <script src="master_science_suite.js"></script>
+  document.getElementById("btnExplode").onclick = function () { setExp(100); };
+  document.getElementById("btnReset").onclick = function () { setExp(0); };
+  rngExp.oninput = function () { setExp(parseInt(this.value, 10)); };
+  document.getElementById("btnDrive").onclick = function () {
+    driving = !driving; this.textContent = driving ? "⚡ 马达通电试转: 开" : "⏹ 马达通电试转: 关"; this.classList.toggle("active", driving);
+  };
+  document.querySelectorAll("[data-pick]").forEach(function (b) { b.onclick = function () { lab.selectById(b.dataset.pick); }; });
+})();
+</script>
 </body>
 </html>
